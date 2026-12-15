@@ -6,69 +6,256 @@
     <title>Phần mềm Quản lý Nhà trọ</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Inter & FontAwesome -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- FontAwesome & Lucide Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        /* Fallback CSS dự phòng toàn diện đảm bảo không bao giờ bung modal hay vỡ layout */
+        * {
+            box-sizing: border-box;
+            font-family: 'Times New Roman', Times, serif !important;
+        }
+        /* Giữ nguyên font icon cho các thẻ <i> */
+        i.fa-solid, i.fa-regular, i.fa-brands, .fa-solid, .fa-regular, .fa-brands {
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+        }
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+            color: #1e293b;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 1rem;
+            animation: fadeInBackdrop 0.2s ease-out;
+        }
+        .modal-card {
+            background-color: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(226, 232, 240, 0.8);
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 92vh;
+            animation: slideUpModal 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeInBackdrop {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUpModal {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .tab-content {
+            animation: fadeSlideTab 0.22s ease-out;
+        }
+        @keyframes fadeSlideTab {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            color: #ffffff;
+            border-radius: 0.75rem;
+            padding: 0.5rem 1.05rem;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.35);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #312e81 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px -2px rgba(79, 70, 229, 0.45);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        .input-std {
+            width: 100%;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.75rem;
+            padding: 0.525rem 0.8rem;
+            font-size: 0.925rem;
+            color: #0f172a;
+            outline: none;
+            transition: all 0.18s ease;
+        }
+        .input-std:hover {
+            border-color: #94a3b8;
+        }
+        .input-std:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+            background-color: #ffffff;
+        }
+        .card-elevated {
+            background: #ffffff;
+            border-radius: 1.15rem;
+            box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card-elevated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.1), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
+        }
+        .icon-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.85rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+        /* Khung giải thích chi tiết bậc điện có nền hiệu ứng 3D nhẹ */
+        .explanation-3d-box {
+            background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 60%, #e2e8f0 100%);
+            border: 1px solid #cbd5e1;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-radius: 0.75rem;
+            padding: 0.55rem 0.75rem;
+            box-shadow:
+                0 4px 10px -2px rgba(15, 23, 42, 0.08),
+                0 2px 4px -1px rgba(15, 23, 42, 0.05),
+                inset 0 1px 2px rgba(255, 255, 255, 0.9),
+                inset 0 -1px 2px rgba(148, 163, 184, 0.25);
+        }
+        /* Thanh cuộn tinh tế */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Quy tắc in ấn cô lập sạch sẽ */
         @media print {
-            .no-print { display: none !important; }
-            body { background: white !important; color: #1e293b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
-            .print-bg-indigo { background-color: #4f46e5 !important; color: white !important; }
-            .print-bg-slate { background-color: #f1f5f9 !important; }
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body.printing-invoice header,
+            body.printing-invoice nav,
+            body.printing-invoice main,
+            body.printing-invoice #toastNotification {
+                display: none !important;
+            }
+            body.printing-invoice #printInvoiceModal {
+                position: static !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            body.printing-invoice #printInvoiceModal .modal-card {
+                box-shadow: none !important;
+                max-height: none !important;
+                max-width: 100% !important;
+                border-radius: 0 !important;
+            }
+            body.printing-invoice #printableInvoiceContent {
+                overflow: visible !important;
+                padding: 0 !important;
+            }
+            .print-container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .print-bg-indigo {
+                background-color: #3730a3 !important;
+                color: #ffffff !important;
+            }
+            .print-bg-slate {
+                background-color: #f1f5f9 !important;
+            }
         }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
     <!-- Header Navigation -->
-    <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <div class="bg-white text-indigo-600 p-2 rounded-xl font-bold shadow">
-                    <i class="fa-solid fa-house-chimney text-xl"></i>
+    <header class="bg-gradient-to-r from-indigo-800 via-indigo-700 to-blue-800 text-white shadow-lg sticky top-0 z-40 no-print border-b border-indigo-500/30">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center space-x-3.5">
+                <div class="bg-white/95 text-indigo-700 p-2.5 rounded-2xl font-bold shadow-md ring-2 ring-white/25 flex items-center justify-center w-11 h-11">
+                    <i class="fa-solid fa-building-user text-xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg font-bold tracking-tight">QUẢN LÝ NHÀ TRỌ</h1>
-                    <p class="text-xs text-indigo-200">Hệ thống quản lý phòng, khách thuê & hóa đơn thông minh</p>
+                    <h1 class="text-xl font-bold tracking-tight uppercase drop-shadow-xs">QUẢN LÝ NHÀ TRỌ</h1>
+                    <p class="text-xs text-indigo-100/90 flex items-center gap-1.5">
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span>Hệ thống quản lý phòng, khách thuê & hóa đơn thông minh (Bình Dương 12/2026)</span>
+                    </p>
                 </div>
             </div>
             
-            <div class="flex items-center space-x-2 mt-2 sm:mt-0">
-                <button onclick="openQuickUpdateModal()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center space-x-1.5 shadow-sm border border-indigo-500 cursor-pointer">
-                    <i class="fa-solid fa-code"></i>
+            <div class="flex items-center space-x-2.5 flex-wrap gap-y-2">
+                <button onclick="openQuickUpdateModal()" class="bg-white/10 hover:bg-white/20 backdrop-blur-xs text-white px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center space-x-2 shadow-xs border border-white/20 cursor-pointer">
+                    <i class="fa-solid fa-terminal text-indigo-200"></i>
                     <span>Cập nhật Code nhanh</span>
                 </button>
-                <button onclick="openSettingsModal()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center space-x-1.5 shadow-sm border border-indigo-500 cursor-pointer">
-                    <i class="fa-solid fa-gear"></i>
-                    <span>Cài đặt giá</span>
+                <button onclick="openSettingsModal()" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center space-x-2 shadow-md cursor-pointer">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Cài đặt giá 2026</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Tab Navigation -->
-    <nav class="bg-white border-b border-slate-200 shadow-xs sticky top-[57px] z-30 no-print">
-        <div class="max-w-7xl mx-auto px-4 flex space-x-1 sm:space-x-8 overflow-x-auto">
-            <button onclick="switchTab('rooms')" id="tabBtn-rooms" class="tab-btn py-3 px-3 font-semibold text-sm border-b-2 border-indigo-600 text-indigo-600 flex items-center space-x-2 whitespace-nowrap cursor-pointer">
-                <i class="fa-solid fa-door-open"></i>
+    <nav class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs sticky top-[66px] z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 flex space-x-2 sm:space-x-6 overflow-x-auto">
+            <button onclick="switchTab('rooms')" id="tabBtn-rooms" class="tab-btn py-3.5 px-3 font-bold text-sm border-b-2 border-indigo-700 text-indigo-700 flex items-center space-x-2 whitespace-nowrap cursor-pointer transition-all duration-200">
+                <i class="fa-solid fa-door-open text-base"></i>
                 <span>Phòng trọ & Cọc</span>
             </button>
-            <button onclick="switchTab('tenants')" id="tabBtn-tenants" class="tab-btn py-3 px-3 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center space-x-2 whitespace-nowrap cursor-pointer">
-                <i class="fa-solid fa-users"></i>
+            <button onclick="switchTab('tenants')" id="tabBtn-tenants" class="tab-btn py-3.5 px-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-indigo-700 flex items-center space-x-2 whitespace-nowrap cursor-pointer transition-all duration-200">
+                <i class="fa-solid fa-address-card text-base"></i>
                 <span>Khách thuê & CCCD</span>
             </button>
-            <button onclick="switchTab('bills')" id="tabBtn-bills" class="tab-btn py-3 px-3 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center space-x-2 whitespace-nowrap cursor-pointer">
-                <i class="fa-solid fa-file-invoice-dollar"></i>
+            <button onclick="switchTab('bills')" id="tabBtn-bills" class="tab-btn py-3.5 px-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-indigo-700 flex items-center space-x-2 whitespace-nowrap cursor-pointer transition-all duration-200">
+                <i class="fa-solid fa-file-invoice-dollar text-base"></i>
                 <span>Hóa đơn & Tiện ích</span>
             </button>
-            <button onclick="switchTab('database')" id="tabBtn-database" class="tab-btn py-3 px-3 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center space-x-2 whitespace-nowrap cursor-pointer">
-                <i class="fa-solid fa-database"></i>
+            <button onclick="switchTab('database')" id="tabBtn-database" class="tab-btn py-3.5 px-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-indigo-700 flex items-center space-x-2 whitespace-nowrap cursor-pointer transition-all duration-200">
+                <i class="fa-solid fa-table-list text-base"></i>
                 <span>Database (Bảng dữ liệu)</span>
             </button>
-            <button onclick="switchTab('reports')" id="tabBtn-reports" class="tab-btn py-3 px-3 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center space-x-2 whitespace-nowrap cursor-pointer">
-                <i class="fa-solid fa-chart-pie"></i>
+            <button onclick="switchTab('reports')" id="tabBtn-reports" class="tab-btn py-3.5 px-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-indigo-700 flex items-center space-x-2 whitespace-nowrap cursor-pointer transition-all duration-200">
+                <i class="fa-solid fa-chart-column text-base"></i>
                 <span>Bảng kê & Doanh thu</span>
             </button>
         </div>
@@ -79,40 +266,49 @@
 
         <!-- TAB 1: ROOMS -->
         <section id="tabContent-rooms" class="tab-content space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl shadow-xs border border-slate-200">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-800">Danh sách Phòng trọ</h2>
-                    <p class="text-xs text-slate-500">Quản lý tình trạng phòng, tiền phòng mặc định và khoản cọc (Phòng 01 - Phòng 06)</p>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white/95 p-4.5 rounded-2xl shadow-xs border border-slate-200/90">
+                <div class="flex items-center space-x-3">
+                    <div class="icon-badge w-10 h-10 bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
+                        <i class="fa-solid fa-house-flag text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Danh sách Phòng trọ</h2>
+                        <p class="text-xs text-slate-500">Quản lý tình trạng phòng, tiền phòng mặc định và khoản cọc (Phòng 01 - Phòng 06)</p>
+                    </div>
                 </div>
-                <div class="flex items-center gap-3 w-full sm:w-auto">
-                    <button onclick="openRoomModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center justify-center space-x-2 w-full sm:w-auto cursor-pointer">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Thêm phòng mới</span>
-                    </button>
-                </div>
+                <button onclick="openRoomModal()" class="btn-primary text-sm w-full sm:w-auto">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    <span>Thêm phòng mới</span>
+                </button>
             </div>
 
             <!-- Stats Overview -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center space-x-4">
-                    <div class="bg-blue-100 text-blue-600 p-3 rounded-xl"><i class="fa-solid fa-door-closed text-xl"></i></div>
+                <div class="card-elevated p-4.5 border border-slate-200/90 flex items-center space-x-4">
+                    <div class="icon-badge w-12 h-12 bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-700 border border-blue-200/70">
+                        <i class="fa-solid fa-building text-xl"></i>
+                    </div>
                     <div>
-                        <p class="text-xs text-slate-500 font-medium">Tổng số phòng</p>
-                        <h3 id="statTotalRooms" class="text-xl font-bold text-slate-800">6</h3>
+                        <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Tổng số phòng</p>
+                        <h3 id="statTotalRooms" class="text-2xl font-bold text-slate-800 mt-0.5">6</h3>
                     </div>
                 </div>
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center space-x-4">
-                    <div class="bg-emerald-100 text-emerald-600 p-3 rounded-xl"><i class="fa-solid fa-user-check text-xl"></i></div>
+                <div class="card-elevated p-4.5 border border-emerald-200/80 flex items-center space-x-4">
+                    <div class="icon-badge w-12 h-12 bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-700 border border-emerald-200/70">
+                        <i class="fa-solid fa-user-check text-xl"></i>
+                    </div>
                     <div>
-                        <p class="text-xs text-slate-500 font-medium">Đang cho thuê</p>
-                        <h3 id="statRentedRooms" class="text-xl font-bold text-emerald-600">0</h3>
+                        <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Đang cho thuê</p>
+                        <h3 id="statRentedRooms" class="text-2xl font-bold text-emerald-600 mt-0.5">0</h3>
                     </div>
                 </div>
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center space-x-4">
-                    <div class="bg-amber-100 text-amber-600 p-3 rounded-xl"><i class="fa-solid fa-wallet text-xl"></i></div>
+                <div class="card-elevated p-4.5 border border-amber-200/80 flex items-center space-x-4">
+                    <div class="icon-badge w-12 h-12 bg-gradient-to-br from-amber-100 to-orange-100 text-amber-700 border border-amber-200/70">
+                        <i class="fa-solid fa-vault text-xl"></i>
+                    </div>
                     <div>
-                        <p class="text-xs text-slate-500 font-medium">Tổng tiền cọc đang giữ</p>
-                        <h3 id="statTotalDeposit" class="text-xl font-bold text-amber-600">0 đ</h3>
+                        <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Tổng tiền cọc đang giữ</p>
+                        <h3 id="statTotalDeposit" class="text-2xl font-bold text-amber-600 mt-0.5">0 đ</h3>
                     </div>
                 </div>
             </div>
@@ -125,12 +321,17 @@
 
         <!-- TAB 2: TENANTS -->
         <section id="tabContent-tenants" class="tab-content space-y-6 hidden">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl shadow-xs border border-slate-200">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-800">Quản lý Khách thuê & Nhận diện CCCD</h2>
-                    <p class="text-xs text-slate-500">Tải lên ảnh CCCD, tự động trích xuất thông tin cá nhân bằng AI</p>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white/95 p-4.5 rounded-2xl shadow-xs border border-slate-200/90">
+                <div class="flex items-center space-x-3">
+                    <div class="icon-badge w-10 h-10 bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
+                        <i class="fa-solid fa-id-card-clip text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Quản lý Khách thuê & Nhận diện CCCD</h2>
+                        <p class="text-xs text-slate-500">Tải lên ảnh CCCD để trích xuất thông tin cá nhân tự động</p>
+                    </div>
                 </div>
-                <button onclick="openTenantModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-2 cursor-pointer">
+                <button onclick="openTenantModal()" class="btn-primary text-sm w-full sm:w-auto">
                     <i class="fa-solid fa-user-plus"></i>
                     <span>Thêm khách thuê mới</span>
                 </button>
@@ -143,16 +344,34 @@
 
         <!-- TAB 3: BILLS -->
         <section id="tabContent-bills" class="tab-content space-y-6 hidden">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl shadow-xs border border-slate-200">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-800">Hóa đơn & Tiện ích (Điện, Nước, Rác)</h2>
-                    <p class="text-xs text-slate-500">Nhập chỉ số mới - cũ (hỗ trợ số thập phân), tạo hóa đơn và in ấn</p>
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white/95 p-4.5 rounded-2xl shadow-xs border border-slate-200/90">
+                <div class="flex items-center space-x-3">
+                    <div class="icon-badge w-10 h-10 bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
+                        <i class="fa-solid fa-receipt text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Hóa đơn & Tiện ích (Điện 5 bậc 12/2026, Nước, Rác)</h2>
+                        <p class="text-xs text-slate-500">Tự động tính điện theo bậc Bình Dương 12/2026, hiển thị diễn giải từng bậc và chuyển đổi nhanh trạng thái thu tiền</p>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2 w-full sm:w-auto">
-                    <select id="filterBillMonth" onchange="renderBills()" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500">
+                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                    <select id="filterBillMonth" onchange="renderBills()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm font-bold rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500 transition">
                         <option value="">Tất cả các tháng</option>
                     </select>
-                    <button onclick="openBillModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center justify-center space-x-2 cursor-pointer">
+                    <select id="filterBillStatus" onchange="renderBills()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm font-bold rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Chưa thu">Chưa thu</option>
+                        <option value="Đã thu">Đã thu</option>
+                    </select>
+                    <button onclick="markAllFilteredBillsPaid('bills')" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-3.5 py-2 rounded-xl text-sm font-bold shadow-xs transition-all duration-200 flex items-center space-x-1.5 cursor-pointer">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Thu tất cả (đang lọc)</span>
+                    </button>
+                    <button onclick="generateBulkBills()" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 px-3.5 py-2 rounded-xl text-sm font-bold shadow-xs transition-all duration-200 flex items-center space-x-1.5 cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Tạo hàng loạt</span>
+                    </button>
+                    <button onclick="openBillModal()" class="btn-primary text-sm">
                         <i class="fa-solid fa-file-circle-plus"></i>
                         <span>Tạo hóa đơn</span>
                     </button>
@@ -166,50 +385,60 @@
 
         <!-- TAB 4: DATABASE -->
         <section id="tabContent-database" class="tab-content space-y-6 hidden">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl shadow-xs border border-slate-200">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-800">Cơ sở dữ liệu Hóa đơn (Database Table View)</h2>
-                    <p class="text-xs text-slate-500">Xem dạng bảng tổng hợp, sắp xếp các cột và chỉnh sửa nhanh mọi thông số hóa đơn</p>
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white/95 p-4.5 rounded-2xl shadow-xs border border-slate-200/90">
+                <div class="flex items-center space-x-3">
+                    <div class="icon-badge w-10 h-10 bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
+                        <i class="fa-solid fa-server text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Cơ sở dữ liệu Hóa đơn (Database Table View)</h2>
+                        <p class="text-xs text-slate-500">Bấm trực tiếp vào trạng thái Đã thu / Chưa thu để cập nhật nhanh, sắp xếp cột hoặc sao lưu JSON</p>
+                    </div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <button onclick="exportDatabaseJSON()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-1.5 shadow-xs cursor-pointer">
-                        <i class="fa-solid fa-download"></i>
+                    <select id="filterDbStatus" onchange="renderDatabaseTable()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm font-bold rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Chưa thu">Chưa thu</option>
+                        <option value="Đã thu">Đã thu</option>
+                    </select>
+                    <button onclick="exportDatabaseJSON()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center space-x-1.5 shadow-xs cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
                         <span>Sao lưu (Backup JSON)</span>
                     </button>
-                    <label class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-1.5 cursor-pointer shadow-xs">
-                        <i class="fa-solid fa-upload"></i>
+                    <label class="btn-primary text-sm cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
                         <span>Khôi phục (Import JSON)</span>
                         <input type="file" id="importFile" accept=".json" onchange="importDatabaseJSON(event)" class="hidden">
                     </label>
                 </div>
             </div>
 
-            <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="card-elevated border border-slate-200 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-100 text-slate-700 uppercase text-xs font-semibold tracking-wider border-b border-slate-200">
-                                <th class="p-3 cursor-pointer hover:bg-slate-200 transition" onclick="sortDatabase('month')">
+                            <tr class="bg-slate-100/90 text-slate-800 uppercase text-xs font-bold tracking-wider border-b border-slate-200">
+                                <th class="p-3.5 cursor-pointer hover:bg-slate-200/70 transition" onclick="sortDatabase('month')">
                                     Tháng <i class="fa-solid fa-sort text-slate-400 ml-1"></i>
                                 </th>
-                                <th class="p-3 cursor-pointer hover:bg-slate-200 transition" onclick="sortDatabase('roomName')">
+                                <th class="p-3.5 cursor-pointer hover:bg-slate-200/70 transition" onclick="sortDatabase('roomName')">
                                     Phòng <i class="fa-solid fa-sort text-slate-400 ml-1"></i>
                                 </th>
-                                <th class="p-3">Tiền phòng</th>
-                                <th class="p-3 cursor-pointer hover:bg-slate-200 transition" onclick="sortDatabase('elecUsage')">
+                                <th class="p-3.5">Tiền phòng</th>
+                                <th class="p-3.5 cursor-pointer hover:bg-slate-200/70 transition" onclick="sortDatabase('elecUsage')">
                                     Điện (Mới - Cũ = Tiêu thụ) <i class="fa-solid fa-sort text-slate-400 ml-1"></i>
                                 </th>
-                                <th class="p-3 cursor-pointer hover:bg-slate-200 transition" onclick="sortDatabase('waterUsage')">
+                                <th class="p-3.5 cursor-pointer hover:bg-slate-200/70 transition" onclick="sortDatabase('waterUsage')">
                                     Nước (Mới - Cũ = Tiêu thụ) <i class="fa-solid fa-sort text-slate-400 ml-1"></i>
                                 </th>
-                                <th class="p-3">Tiền rác</th>
-                                <th class="p-3 cursor-pointer hover:bg-slate-200 transition" onclick="sortDatabase('total')">
+                                <th class="p-3.5">Tiền rác</th>
+                                <th class="p-3.5 cursor-pointer hover:bg-slate-200/70 transition" onclick="sortDatabase('total')">
                                     Tổng tiền <i class="fa-solid fa-sort text-slate-400 ml-1"></i>
                                 </th>
-                                <th class="p-3 cursor-pointer hover:bg-slate-200 transition" onclick="sortDatabase('status')">
-                                    Trạng thái <i class="fa-solid fa-sort text-slate-400 ml-1"></i>
+                                <th class="p-3.5 cursor-pointer hover:bg-slate-200/70 transition" onclick="sortDatabase('status')">
+                                    Trạng thái (Bấm đổi) <i class="fa-solid fa-sort text-slate-400 ml-1"></i>
                                 </th>
-                                <th class="p-3 text-center">Thao tác</th>
+                                <th class="p-3.5 text-center">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody id="databaseTableBody" class="divide-y divide-slate-200 text-sm">
@@ -222,74 +451,88 @@
 
         <!-- TAB 5: REPORTS -->
         <section id="tabContent-reports" class="tab-content space-y-6 hidden">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl shadow-xs border border-slate-200 no-print">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-800">Bảng kê & Doanh thu</h2>
-                    <p class="text-xs text-slate-500">Thống kê chi tiết tài chính và in bảng kê theo thời gian với giao diện chuyên nghiệp</p>
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white/95 p-4.5 rounded-2xl shadow-xs border border-slate-200/90 no-print">
+                <div class="flex items-center space-x-3">
+                    <div class="icon-badge w-10 h-10 bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
+                        <i class="fa-solid fa-file-contract text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Bảng kê & Doanh thu</h2>
+                        <p class="text-xs text-slate-500">Thống kê chi tiết tài chính, bấm đổi trạng thái thu tiền trực tiếp và in bảng kê giữ nguyên màu sắc</p>
+                    </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <select id="reportMonthFilter" onchange="renderReports()" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="reportMonthFilter" onchange="renderReports()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm font-bold rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500 transition">
                         <option value="">Tất cả các tháng</option>
                     </select>
-                    <button onclick="printReportStatement()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 cursor-pointer shadow-sm">
+                    <select id="reportStatusFilter" onchange="renderReports()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm font-bold rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Chưa thu">Chưa thu</option>
+                        <option value="Đã thu">Đã thu</option>
+                    </select>
+                    <button onclick="markAllFilteredBillsPaid('reports')" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center space-x-1.5 cursor-pointer shadow-xs">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Thu tất cả (đang lọc)</span>
+                    </button>
+                    <button onclick="printReportStatement()" class="btn-primary text-sm">
                         <i class="fa-solid fa-print"></i>
-                        <span>In Bảng kê (Màu sắc chuẩn)</span>
+                        <span>In Bảng kê</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Printable Statement Container with Professional Styled Colors -->
+            <!-- Printable Statement Container -->
             <div id="printableStatement" class="bg-white p-6 sm:p-10 rounded-2xl shadow-sm border border-slate-200 space-y-8 print-container">
                 <!-- Header Banner -->
-                <div class="bg-gradient-to-r from-indigo-700 to-indigo-900 text-white p-6 rounded-2xl shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print-bg-indigo">
+                <div class="bg-gradient-to-r from-indigo-800 via-indigo-700 to-blue-800 text-white p-6 rounded-2xl shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print-bg-indigo">
                     <div>
-                        <div class="flex items-center space-x-2.5">
-                            <div class="bg-white/15 p-2 rounded-xl">
-                                <i class="fa-solid fa-house-chimney text-xl text-amber-300"></i>
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-white/15 p-2.5 rounded-xl border border-white/20">
+                                <i class="fa-solid fa-building-user text-xl text-amber-300"></i>
                             </div>
-                            <h2 class="text-2xl font-black uppercase tracking-wide">BẢNG KÊ THU CHI NHÀ TRỌ</h2>
+                            <h2 class="text-2xl font-bold uppercase tracking-wide">BẢNG KÊ THU CHI NHÀ TRỌ</h2>
                         </div>
-                        <p class="text-indigo-200 text-xs mt-1">Báo cáo tài chính, chỉ số tiêu thụ điện nước & doanh thu chi tiết</p>
+                        <p class="text-indigo-200 text-xs mt-1.5">Báo cáo tài chính, chỉ số tiêu thụ điện 5 bậc 12/2026 & doanh thu chi tiết</p>
                     </div>
-                    <div class="text-right sm:text-right">
-                        <p id="reportPeriodTitle" class="text-sm font-bold text-amber-300 bg-white/10 px-3 py-1 rounded-lg inline-block">Kỳ báo cáo: Toàn bộ thời gian</p>
-                        <p class="text-xs text-indigo-200 mt-1">Ngày xuất: <span id="reportPrintDate">--/--/----</span></p>
+                    <div class="text-left sm:text-right">
+                        <p id="reportPeriodTitle" class="text-sm font-bold text-amber-300 bg-white/10 px-3.5 py-1.5 rounded-xl inline-block border border-white/15">Kỳ báo cáo: Toàn bộ thời gian</p>
+                        <p class="text-xs text-indigo-200 mt-1.5"><i class="fa-regular fa-calendar-days mr-1"></i>Ngày xuất: <span id="reportPrintDate">--/--/----</span></p>
                     </div>
                 </div>
 
                 <!-- Summary KPI Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                    <div class="bg-gradient-to-br from-slate-50 to-blue-50/50 p-4 rounded-2xl border border-blue-100 shadow-xs print-bg-slate">
+                    <div class="bg-gradient-to-br from-slate-50 to-blue-50/70 p-4 rounded-2xl border border-blue-200/90 shadow-xs print-bg-slate">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs text-blue-600 font-bold uppercase tracking-wider">Tổng tiền phòng</span>
-                            <div class="bg-blue-100 text-blue-700 p-2 rounded-xl text-xs"><i class="fa-solid fa-door-open"></i></div>
+                            <span class="text-xs text-blue-800 font-bold uppercase tracking-wider">Tổng tiền phòng</span>
+                            <div class="icon-badge w-8 h-8 bg-blue-100 text-blue-700 text-xs"><i class="fa-solid fa-door-open"></i></div>
                         </div>
-                        <h4 id="reportTotalRent" class="text-xl font-black text-slate-900 mt-2">0 đ</h4>
-                        <p class="text-[11px] text-slate-500 mt-1">Thu nhập cố định giá phòng</p>
+                        <h4 id="reportTotalRent" class="text-xl font-bold text-slate-900 mt-2">0 đ</h4>
+                        <p class="text-xs text-slate-500 mt-1">Thu nhập cố định giá phòng</p>
                     </div>
-                    <div class="bg-gradient-to-br from-slate-50 to-indigo-50/50 p-4 rounded-2xl border border-indigo-100 shadow-xs print-bg-slate">
+                    <div class="bg-gradient-to-br from-slate-50 to-indigo-50/70 p-4 rounded-2xl border border-indigo-200/90 shadow-xs print-bg-slate">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs text-indigo-600 font-bold uppercase tracking-wider">Tiện ích (Điện, Nước, Rác)</span>
-                            <div class="bg-indigo-100 text-indigo-700 p-2 rounded-xl text-xs"><i class="fa-solid fa-bolt"></i></div>
+                            <span class="text-xs text-indigo-800 font-bold uppercase tracking-wider">Tiện ích (Điện, Nước, Rác)</span>
+                            <div class="icon-badge w-8 h-8 bg-indigo-100 text-indigo-700 text-xs"><i class="fa-solid fa-bolt-lightning"></i></div>
                         </div>
-                        <h4 id="reportTotalUtilities" class="text-xl font-black text-indigo-600 mt-2">0 đ</h4>
-                        <p class="text-[11px] text-slate-500 mt-1">Tổng điện, nước, rác thực tế</p>
+                        <h4 id="reportTotalUtilities" class="text-xl font-bold text-indigo-700 mt-2">0 đ</h4>
+                        <p class="text-xs text-slate-500 mt-1">Tổng điện, nước, rác thực tế</p>
                     </div>
-                    <div class="bg-gradient-to-br from-slate-50 to-rose-50/50 p-4 rounded-2xl border border-rose-100 shadow-xs print-bg-slate">
+                    <div class="bg-gradient-to-br from-slate-50 to-rose-50/70 p-4 rounded-2xl border border-rose-200/90 shadow-xs print-bg-slate">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs text-rose-600 font-bold uppercase tracking-wider">Tổng thu khác</span>
-                            <div class="bg-rose-100 text-rose-700 p-2 rounded-xl text-xs"><i class="fa-solid fa-receipt"></i></div>
+                            <span class="text-xs text-rose-800 font-bold uppercase tracking-wider">Tổng thu khác</span>
+                            <div class="icon-badge w-8 h-8 bg-rose-100 text-rose-700 text-xs"><i class="fa-solid fa-hand-holding-dollar"></i></div>
                         </div>
-                        <h4 id="reportTotalOther" class="text-xl font-black text-rose-600 mt-2">0 đ</h4>
-                        <p class="text-[11px] text-slate-500 mt-1">Phí phát sinh, sửa chữa</p>
+                        <h4 id="reportTotalOther" class="text-xl font-bold text-rose-600 mt-2">0 đ</h4>
+                        <p class="text-xs text-slate-500 mt-1">Phí phát sinh, sửa chữa</p>
                     </div>
-                    <div class="bg-gradient-to-br from-slate-50 to-emerald-50/50 p-4 rounded-2xl border border-emerald-100 shadow-xs print-bg-slate">
+                    <div class="bg-gradient-to-br from-slate-50 to-emerald-50/70 p-4 rounded-2xl border border-emerald-200/90 shadow-xs print-bg-slate">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs text-emerald-600 font-bold uppercase tracking-wider">Tổng doanh thu</span>
-                            <div class="bg-emerald-100 text-emerald-700 p-2 rounded-xl text-xs"><i class="fa-solid fa-wallet"></i></div>
+                            <span class="text-xs text-emerald-800 font-bold uppercase tracking-wider">Tổng doanh thu</span>
+                            <div class="icon-badge w-8 h-8 bg-emerald-100 text-emerald-700 text-xs"><i class="fa-solid fa-sack-dollar"></i></div>
                         </div>
-                        <h4 id="reportTotalRevenue" class="text-xl font-black text-emerald-600 mt-2">0 đ</h4>
-                        <p class="text-[11px] text-slate-500 mt-1">Tổng cộng mọi khoản thu</p>
+                        <h4 id="reportTotalRevenue" class="text-xl font-bold text-emerald-700 mt-2">0 đ</h4>
+                        <p id="reportCollectedNote" class="text-xs text-emerald-700 font-bold mt-1">Đã thu: 0 đ | Chưa thu: 0 đ</p>
                     </div>
                 </div>
 
@@ -302,11 +545,11 @@
                     <div class="overflow-x-auto rounded-xl border border-slate-200">
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead>
-                                <tr class="bg-indigo-700 text-white uppercase text-xs font-semibold print-bg-indigo">
+                                <tr class="bg-indigo-700 text-white uppercase text-xs font-bold print-bg-indigo">
                                     <th class="p-3 border-r border-indigo-600">Tháng</th>
                                     <th class="p-3 border-r border-indigo-600">Phòng</th>
                                     <th class="p-3 border-r border-indigo-600">Tiền phòng</th>
-                                    <th class="p-3 border-r border-indigo-600">⚡ Tiền điện</th>
+                                    <th class="p-3 border-r border-indigo-600">⚡ Tiền điện (Chi tiết bậc)</th>
                                     <th class="p-3 border-r border-indigo-600">💧 Tiền nước</th>
                                     <th class="p-3 border-r border-indigo-600">Tiền rác</th>
                                     <th class="p-3 border-r border-indigo-600">Thu khác</th>
@@ -322,16 +565,16 @@
                 </div>
 
                 <!-- Footer Signatures -->
-                <div class="grid grid-cols-2 pt-12 text-center text-xs text-slate-600 page-break-inside-avoid">
+                <div class="grid grid-cols-2 pt-12 text-center text-sm text-slate-600">
                     <div>
                         <p class="font-bold uppercase text-slate-800">Người lập bảng kê</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">(Ký và ghi rõ họ tên)</p>
-                        <p class="mt-20 font-semibold text-slate-800">_________________________________</p>
+                        <p class="text-xs text-slate-400 mt-0.5">(Ký và ghi rõ họ tên)</p>
+                        <p class="mt-20 font-bold text-slate-800">_________________________________</p>
                     </div>
                     <div>
                         <p class="font-bold uppercase text-slate-800">Chủ nhà / Quản lý</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">(Ký và đóng dấu nếu có)</p>
-                        <p class="mt-20 font-semibold text-slate-800">_________________________________</p>
+                        <p class="text-xs text-slate-400 mt-0.5">(Ký và đóng dấu nếu có)</p>
+                        <p class="mt-20 font-bold text-slate-800">_________________________________</p>
                     </div>
                 </div>
             </div>
@@ -340,45 +583,45 @@
     </main>
 
     <!-- MODAL: ROOM EDIT / ADD -->
-    <div id="roomModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 hidden p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
-            <div class="bg-indigo-600 text-white px-6 py-4 flex justify-between items-center">
+    <div id="roomModal" class="modal-backdrop hidden no-print">
+        <div class="modal-card max-w-md">
+            <div class="bg-indigo-700 text-white px-6 py-4 flex justify-between items-center">
                 <h3 id="roomModalTitle" class="font-bold text-lg">Thêm phòng mới</h3>
                 <button onclick="closeRoomModal()" class="text-white/80 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <form id="roomForm" onsubmit="saveRoom(event)" class="p-6 space-y-4">
+            <form id="roomForm" onsubmit="saveRoom(event)" class="p-6 space-y-4 overflow-y-auto">
                 <input type="hidden" id="roomId">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tên phòng</label>
-                    <input type="text" id="roomName" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="VD: Phòng 01">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tên phòng</label>
+                    <input type="text" id="roomName" required class="input-std" placeholder="VD: Phòng 01">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Giá thuê hàng tháng (VNĐ)</label>
-                    <input type="number" id="roomPrice" required value="1800000" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Giá thuê hàng tháng (VNĐ)</label>
+                    <input type="number" id="roomPrice" required value="1800000" class="input-std">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tiền cọc thế chân (VNĐ)</label>
-                    <input type="number" id="roomDeposit" value="1800000" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tiền cọc thế chân (VNĐ)</label>
+                    <input type="number" id="roomDeposit" value="1800000" class="input-std">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Trạng thái</label>
-                    <select id="roomStatus" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Trạng thái</label>
+                    <select id="roomStatus" class="input-std">
                         <option value="Trống">Trống</option>
                         <option value="Đang thuê">Đang thuê</option>
                     </select>
                 </div>
                 <div class="flex justify-end space-x-3 pt-4 border-t border-slate-200">
-                    <button type="button" onclick="closeRoomModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition cursor-pointer">Hủy</button>
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition cursor-pointer">Lưu phòng</button>
+                    <button type="button" onclick="closeRoomModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition cursor-pointer">Hủy</button>
+                    <button type="submit" class="btn-primary text-sm">Lưu phòng</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- MODAL: TENANT & OCR CCCD -->
-    <div id="tenantModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 hidden p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden max-h-[90vh] flex flex-col">
-            <div class="bg-indigo-600 text-white px-6 py-4 flex justify-between items-center shrink-0">
+    <div id="tenantModal" class="modal-backdrop hidden no-print">
+        <div class="modal-card max-w-lg">
+            <div class="bg-indigo-700 text-white px-6 py-4 flex justify-between items-center shrink-0">
                 <h3 id="tenantModalTitle" class="font-bold text-lg">Thêm khách thuê & Nhận diện CCCD</h3>
                 <button onclick="closeTenantModal()" class="text-white/80 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -388,61 +631,59 @@
                 <!-- OCR Upload section -->
                 <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-3">
                     <label class="block text-xs font-bold text-indigo-900 uppercase">Tải lên ảnh Căn cước công dân (CCCD)</label>
-                    <div class="flex items-center gap-3">
-                        <input type="file" id="cccdFile" accept="image/*" onchange="processCCCDImage(event)" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
-                    </div>
-                    <div id="ocrStatus" class="text-xs text-indigo-700 font-medium hidden flex items-center space-x-2">
+                    <input type="file" id="cccdFile" accept="image/*" onchange="processCCCDImage(event)" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
+                    <div id="ocrStatus" class="text-xs text-indigo-700 font-bold hidden flex items-center space-x-2">
                         <i class="fa-solid fa-spinner fa-spin"></i>
-                        <span>Đang phân tích và trích xuất thông tin CCCD bằng AI...</span>
+                        <span>Đang phân tích và trích xuất thông tin CCCD...</span>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Thuộc phòng trọ</label>
-                    <select id="tenantRoomId" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Thuộc phòng trọ</label>
+                    <select id="tenantRoomId" class="input-std">
                         <!-- Rendered by JS -->
                     </select>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Họ và tên</label>
-                        <input type="text" id="tenantName" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Nguyễn Văn A">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Họ và tên</label>
+                        <input type="text" id="tenantName" required class="input-std" placeholder="Nguyễn Văn A">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Số CCCD / CMND</label>
-                        <input type="text" id="tenantCccdNo" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="03820xxxxxxx">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Số CCCD / CMND</label>
+                        <input type="text" id="tenantCccdNo" required class="input-std" placeholder="07420xxxxxxx">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Ngày sinh</label>
-                        <input type="text" id="tenantDob" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="DD/MM/YYYY">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ngày sinh</label>
+                        <input type="text" id="tenantDob" class="input-std" placeholder="DD/MM/YYYY">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Số điện thoại</label>
-                        <input type="text" id="tenantPhone" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="0901234567">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Số điện thoại</label>
+                        <input type="text" id="tenantPhone" class="input-std" placeholder="0901234567">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Quê quán / Địa chỉ thường trú</label>
-                    <input type="text" id="tenantAddress" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Huyện X, Tỉnh Y">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Quê quán / Địa chỉ thường trú</label>
+                    <input type="text" id="tenantAddress" class="input-std" placeholder="Thuận An, Bình Dương">
                 </div>
 
                 <div class="flex justify-end space-x-3 pt-4 border-t border-slate-200">
-                    <button type="button" onclick="closeTenantModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition cursor-pointer">Hủy</button>
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition cursor-pointer">Lưu khách thuê</button>
+                    <button type="button" onclick="closeTenantModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition cursor-pointer">Hủy</button>
+                    <button type="submit" class="btn-primary text-sm">Lưu khách thuê</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- MODAL: BILL ADD / EDIT -->
-    <div id="billModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 hidden p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden max-h-[90vh] flex flex-col">
-            <div class="bg-indigo-600 text-white px-6 py-4 flex justify-between items-center shrink-0">
+    <div id="billModal" class="modal-backdrop hidden no-print">
+        <div class="modal-card max-w-xl">
+            <div class="bg-indigo-700 text-white px-6 py-4 flex justify-between items-center shrink-0">
                 <h3 id="billModalTitle" class="font-bold text-lg">Tạo / Chỉnh sửa Hóa đơn</h3>
                 <button onclick="closeBillModal()" class="text-white/80 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -450,53 +691,65 @@
                 <input type="hidden" id="billId">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Phòng trọ</label>
-                        <select id="billRoomId" onchange="handleRoomSelectionForBill()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Phòng trọ</label>
+                        <select id="billRoomId" onchange="handleRoomSelectionForBill()" class="input-std">
                             <!-- Rendered by JS -->
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tháng hóa đơn</label>
-                        <input type="month" id="billMonth" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tháng hóa đơn</label>
+                        <input type="month" id="billMonth" required class="input-std">
                     </div>
                 </div>
 
+                <!-- Chỉ số Điện & Bảng dự tính lũy tiến 5 bậc -->
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                    <h4 class="text-xs font-bold text-slate-700 uppercase">Chỉ số Điện (Đơn giá: <span id="labelPriceElec">3,500</span> đ/kWh)</h4>
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xs font-bold text-slate-800 uppercase">Chỉ số Điện (<span id="labelPriceElec" class="text-indigo-700">Lũy tiến 5 bậc EVN 12/2026 + VAT 8%</span>)</h4>
+                    </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-[11px] text-slate-500 mb-1">Chỉ số cũ</label>
-                            <input type="number" step="any" id="billElecOld" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Chỉ số cũ</label>
+                            <input type="number" step="any" id="billElecOld" oninput="updateLiveElecPreview()" required class="input-std bg-white">
                         </div>
                         <div>
-                            <label class="block text-[11px] text-slate-500 mb-1">Chỉ số mới</label>
-                            <input type="number" step="any" id="billElecNew" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Chỉ số mới</label>
+                            <input type="number" step="any" id="billElecNew" oninput="updateLiveElecPreview()" required class="input-std bg-white">
                         </div>
+                    </div>
+                    <!-- Bảng tính chi tiết từng bậc trực tiếp -->
+                    <div id="liveElecBreakdownBox" class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 text-xs space-y-1.5">
+                        <!-- Rendered dynamically by JS -->
                     </div>
                 </div>
 
+                <!-- Chỉ số Nước -->
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                    <h4 class="text-xs font-bold text-slate-700 uppercase">Chỉ số Nước (Đơn giá: <span id="labelPriceWater">12,000</span> đ/m³)</h4>
+                    <h4 class="text-xs font-bold text-slate-800 uppercase">Chỉ số Nước (Đơn giá: <span id="labelPriceWater" class="text-indigo-700">12.000</span> đ/m³)</h4>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-[11px] text-slate-500 mb-1">Chỉ số cũ</label>
-                            <input type="number" step="any" id="billWaterOld" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Chỉ số cũ</label>
+                            <input type="number" step="any" id="billWaterOld" oninput="updateLiveWaterPreview()" required class="input-std bg-white">
                         </div>
                         <div>
-                            <label class="block text-[11px] text-slate-500 mb-1">Chỉ số mới</label>
-                            <input type="number" step="any" id="billWaterNew" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Chỉ số mới</label>
+                            <input type="number" step="any" id="billWaterNew" oninput="updateLiveWaterPreview()" required class="input-std bg-white">
                         </div>
+                    </div>
+                    <!-- Bảng tính chi tiết tiền nước trực tiếp -->
+                    <div id="liveWaterBreakdownBox" class="bg-sky-50/80 border border-sky-200 rounded-xl p-3 text-xs space-y-1.5">
+                        <!-- Rendered dynamically by JS -->
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Khoản thu khác (VNĐ)</label>
-                        <input type="number" id="billOtherFee" value="0" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Phí phát sinh, sửa chữa...">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Khoản thu khác (VNĐ)</label>
+                        <input type="number" id="billOtherFee" value="0" class="input-std" placeholder="Phí phát sinh, sửa chữa...">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Trạng thái thanh toán</label>
-                        <select id="billStatus" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Trạng thái thanh toán</label>
+                        <select id="billStatus" class="input-std font-bold">
                             <option value="Chưa thu">Chưa thu</option>
                             <option value="Đã thu">Đã thu</option>
                         </select>
@@ -504,71 +757,163 @@
                 </div>
 
                 <div class="flex justify-end space-x-3 pt-4 border-t border-slate-200">
-                    <button type="button" onclick="closeBillModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition cursor-pointer">Hủy</button>
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition cursor-pointer">Lưu hóa đơn</button>
+                    <button type="button" onclick="closeBillModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition cursor-pointer">Hủy</button>
+                    <button type="submit" class="btn-primary text-sm">Lưu hóa đơn</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: SETTINGS -->
-    <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 hidden p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
-            <div class="bg-indigo-600 text-white px-6 py-4 flex justify-between items-center">
-                <h3 class="font-bold text-lg">Cài đặt Đơn giá Tiện ích</h3>
+    <!-- MODAL: SETTINGS (BẢNG GIÁ ĐIỆN 12/2026 BÌNH DƯƠNG) -->
+    <div id="settingsModal" class="modal-backdrop hidden no-print">
+        <div class="modal-card max-w-2xl">
+            <div class="bg-indigo-700 text-white px-6 py-4 flex justify-between items-center shrink-0">
+                <h3 class="font-bold text-lg flex items-center space-x-2">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Cài đặt Bảng giá Điện (12/2026 - Bình Dương) & Tiện ích</span>
+                </h3>
                 <button onclick="closeSettingsModal()" class="text-white/80 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <form onsubmit="saveSettings(event)" class="p-6 space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Đơn giá Điện (VNĐ / kWh)</label>
-                    <input type="number" id="settingElec" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+            <form onsubmit="saveSettings(event)" class="p-6 space-y-5 overflow-y-auto flex-grow">
+                
+                <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <label class="text-xs font-bold text-indigo-900 uppercase">Chế độ tính tiền điện sinh hoạt</label>
+                        <button type="button" onclick="resetDefaultEVN2026()" class="bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center space-x-1">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Khôi phục bảng giá chuẩn EVN 12/2026 (QĐ 2892)</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-start space-x-2.5 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-indigo-400 transition">
+                            <input type="radio" name="elecMode" value="tiered" onchange="toggleElecModeUI()" class="mt-1">
+                            <div>
+                                <div class="text-sm font-bold text-slate-800">Lũy tiến 5 bậc EVN 12/2026</div>
+                                <div class="text-xs text-slate-500">Theo QĐ 2892/QĐ-BCT (Bình Dương / EVNSPC)</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start space-x-2.5 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-indigo-400 transition">
+                            <input type="radio" name="elecMode" value="fixed" onchange="toggleElecModeUI()" class="mt-1">
+                            <div>
+                                <div class="text-sm font-bold text-slate-800">Đơn giá cố định (1 mức giá)</div>
+                                <div class="text-xs text-slate-500">Áp dụng 1 đơn giá đồng nhất cho mọi kWh</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Bảng cấu hình 5 bậc -->
+                    <div id="tieredSettingsContainer" class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-indigo-200">
+                            <label for="settingElecVat" class="text-sm font-bold text-slate-800 cursor-pointer flex items-center space-x-2">
+                                <input type="checkbox" id="settingElecVat" onchange="updateVatPreviewInSettings()" class="w-4 h-4">
+                                <span>Tự động cộng thuế GTGT (VAT 8%) vào tiền điện</span>
+                            </label>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Chuẩn hóa đơn EVN 12/2026</span>
+                        </div>
+
+                        <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-800 font-bold uppercase border-b border-slate-200">
+                                        <th class="p-2.5">Bậc điện</th>
+                                        <th class="p-2.5">Định mức (kWh)</th>
+                                        <th class="p-2.5">Đơn giá chưa VAT (đ)</th>
+                                        <th class="p-2.5 text-right">Đơn giá sau VAT 8%</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr>
+                                        <td class="p-2.5 font-bold text-indigo-700">Bậc 1</td>
+                                        <td class="p-2.5 text-slate-600">0 – 50 kWh</td>
+                                        <td class="p-2.5"><input type="number" id="tierPrice1" oninput="updateVatPreviewInSettings()" required class="w-28 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 font-bold text-slate-800 outline-none"></td>
+                                        <td id="tierVatPreview1" class="p-2.5 text-right font-bold text-emerald-700">2.143 đ</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-bold text-indigo-700">Bậc 2</td>
+                                        <td class="p-2.5 text-slate-600">51 – 100 kWh</td>
+                                        <td class="p-2.5"><input type="number" id="tierPrice2" oninput="updateVatPreviewInSettings()" required class="w-28 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 font-bold text-slate-800 outline-none"></td>
+                                        <td id="tierVatPreview2" class="p-2.5 text-right font-bold text-emerald-700">2.214 đ</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-bold text-indigo-700">Bậc 3</td>
+                                        <td class="p-2.5 text-slate-600">101 – 200 kWh</td>
+                                        <td class="p-2.5"><input type="number" id="tierPrice3" oninput="updateVatPreviewInSettings()" required class="w-28 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 font-bold text-slate-800 outline-none"></td>
+                                        <td id="tierVatPreview3" class="p-2.5 text-right font-bold text-emerald-700">2.570 đ</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-bold text-indigo-700">Bậc 4</td>
+                                        <td class="p-2.5 text-slate-600">201 – 300 kWh</td>
+                                        <td class="p-2.5"><input type="number" id="tierPrice4" oninput="updateVatPreviewInSettings()" required class="w-28 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 font-bold text-slate-800 outline-none"></td>
+                                        <td id="tierVatPreview4" class="p-2.5 text-right font-bold text-emerald-700">3.238 đ</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-bold text-indigo-700">Bậc 5</td>
+                                        <td class="p-2.5 text-slate-600">Từ 301 kWh trở lên</td>
+                                        <td class="p-2.5"><input type="number" id="tierPrice5" oninput="updateVatPreviewInSettings()" required class="w-28 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 font-bold text-slate-800 outline-none"></td>
+                                        <td id="tierVatPreview5" class="p-2.5 text-right font-bold text-emerald-700">3.618 đ</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Đơn giá cố định -->
+                    <div id="fixedSettingsContainer" class="hidden bg-white p-3.5 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Đơn giá Điện cố định (VNĐ / kWh)</label>
+                        <input type="number" id="settingElecFixed" class="input-std font-bold">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Đơn giá Nước (VNĐ / m³)</label>
-                    <input type="number" id="settingWater" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+
+                <!-- Đơn giá Nước và Rác -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Đơn giá Nước (VNĐ / m³)</label>
+                        <input type="number" id="settingWater" required class="input-std">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tiền rác hàng tháng (VNĐ / tháng)</label>
+                        <input type="number" id="settingTrash" required class="input-std">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tiền rác hàng tháng (VNĐ / tháng)</label>
-                    <input type="number" id="settingTrash" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-                </div>
+
                 <div class="flex justify-end space-x-3 pt-4 border-t border-slate-200">
-                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition cursor-pointer">Hủy</button>
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition cursor-pointer">Lưu cài đặt</button>
+                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition cursor-pointer">Hủy</button>
+                    <button type="submit" class="btn-primary text-sm">Lưu bảng giá</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- MODAL: QUICK CODE UPDATE -->
-    <div id="quickUpdateModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 hidden p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden flex flex-col">
-            <div class="bg-indigo-600 text-white px-6 py-4 flex justify-between items-center">
+    <div id="quickUpdateModal" class="modal-backdrop hidden no-print">
+        <div class="modal-card max-w-2xl">
+            <div class="bg-indigo-700 text-white px-6 py-4 flex justify-between items-center">
                 <h3 class="font-bold text-lg flex items-center space-x-2">
                     <i class="fa-solid fa-code"></i>
                     <span>Cập nhật mã nguồn & Kiểm tra dự án</span>
                 </h3>
                 <button onclick="closeQuickUpdateModal()" class="text-white/80 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="p-6 space-y-4">
+            <div class="p-6 space-y-4 overflow-y-auto">
                 <p class="text-xs text-slate-600">
-                    Dán mã nguồn mới hoặc đoạn script cập nhật vào ô bên dưới, hoặc bấm <strong>"Kiểm tra mã nguồn dự án"</strong> để quét lỗi và xem thống kê cấu trúc hiện tại.
+                    Dán mã nguồn mới hoặc đoạn script cập nhật vào ô bên dưới, hoặc bấm <strong>"Kiểm tra mã nguồn hiện tại"</strong> để quét lỗi và xem thống kê cấu trúc dữ liệu.
                 </p>
                 
-                <!-- Code Diagnostics Panel -->
-                <div id="codeDiagnosticsResult" class="hidden bg-slate-100 border border-slate-300 rounded-xl p-3 text-xs font-mono text-slate-700 space-y-1">
+                <div id="codeDiagnosticsResult" class="hidden bg-slate-100 border border-slate-300 rounded-xl p-3.5 text-xs text-slate-700 space-y-1">
                     <!-- Injected by JS -->
                 </div>
 
-                <textarea id="quickCodeInput" rows="8" class="w-full bg-slate-900 text-emerald-400 font-mono text-xs p-4 rounded-xl border border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Dán code vào đây hoặc để trống để kiểm tra dự án hiện tại..."></textarea>
+                <textarea id="quickCodeInput" rows="7" class="w-full bg-slate-900 text-emerald-400 text-xs p-4 rounded-xl border border-slate-700 outline-none" placeholder="Dán code vào đây hoặc để trống để kiểm tra dự án hiện tại..."></textarea>
                 
-                <div class="flex justify-between items-center pt-2">
-                    <button onclick="inspectSourceCode()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer">
+                <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+                    <button onclick="inspectSourceCode()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer">
                         <i class="fa-solid fa-stethoscope text-indigo-600"></i>
                         <span>Kiểm tra mã nguồn hiện tại</span>
                     </button>
                     <div class="flex space-x-2">
-                        <button onclick="closeQuickUpdateModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition cursor-pointer">Hủy</button>
-                        <button onclick="applyQuickCodeUpdate()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition flex items-center space-x-2 cursor-pointer">
+                        <button onclick="closeQuickUpdateModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition cursor-pointer">Hủy</button>
+                        <button onclick="applyQuickCodeUpdate()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-bold transition flex items-center space-x-1.5 cursor-pointer">
                             <i class="fa-solid fa-check"></i>
                             <span>Áp dụng ngay</span>
                         </button>
@@ -579,31 +924,60 @@
     </div>
 
     <!-- INVOICE PRINT MODAL -->
-    <div id="printInvoiceModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 hidden p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden max-h-[95vh] flex flex-col">
-            <div class="bg-indigo-600 text-white px-6 py-4 flex justify-between items-center no-print">
+    <div id="printInvoiceModal" class="modal-backdrop hidden">
+        <div class="modal-card max-w-2xl">
+            <div class="bg-indigo-700 text-white px-6 py-4 flex justify-between items-center no-print shrink-0">
                 <h3 class="font-bold text-lg">Hóa đơn Thanh toán</h3>
                 <div class="flex items-center space-x-2">
-                    <button onclick="window.print()" class="bg-white text-indigo-600 px-3 py-1 rounded-lg text-xs font-bold hover:bg-indigo-50 transition cursor-pointer">In hóa đơn</button>
+                    <button onclick="triggerPrintInvoice()" class="bg-white text-indigo-700 px-3.5 py-1.5 rounded-xl text-xs font-bold hover:bg-indigo-50 transition cursor-pointer flex items-center space-x-1.5">
+                        <i class="fa-solid fa-print"></i>
+                        <span>In hóa đơn</span>
+                    </button>
                     <button onclick="closePrintInvoiceModal()" class="text-white/80 hover:text-white text-xl ml-2 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
-            <div id="printableInvoiceContent" class="p-8 space-y-6 overflow-y-auto flex-grow bg-white text-slate-800">
+            <div id="printableInvoiceContent" class="p-6 sm:p-8 space-y-6 overflow-y-auto flex-grow bg-white text-slate-800">
                 <!-- Injected by JS -->
             </div>
         </div>
     </div>
 
+    <!-- CUSTOM CONFIRM DIALOG MODAL (Không dùng confirm() trình duyệt) -->
+    <div id="confirmDialogModal" class="modal-backdrop hidden no-print" style="z-index: 60;">
+        <div class="modal-card max-w-md">
+            <div id="confirmDialogHeader" class="bg-indigo-700 text-white px-6 py-4 flex items-center space-x-2.5">
+                <i id="confirmDialogIcon" class="fa-solid fa-circle-question text-lg"></i>
+                <h3 id="confirmDialogTitle" class="font-bold text-base">Xác nhận thao tác</h3>
+            </div>
+            <div class="p-6 space-y-5">
+                <p id="confirmDialogMessage" class="text-sm text-slate-700 leading-relaxed">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+                <div class="flex justify-end space-x-3 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeConfirmDialog()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition cursor-pointer">Hủy bỏ</button>
+                    <button type="button" id="confirmDialogOkBtn" class="btn-primary text-sm">Đồng ý</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Notification Toast -->
-    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300 transform translate-y-2 opacity-0">
-        <div id="toastContent" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center space-x-3 text-sm">
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300 no-print">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center space-x-3 text-sm border border-slate-700">
             <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
-            <span id="toastMessage">Thông báo thành công!</span>
+            <span id="toastMessage" class="font-bold">Thông báo thành công!</span>
         </div>
     </div>
 
     <!-- Application Script -->
     <script>
+        // Bảng giá điện sinh hoạt 5 bậc EVN 12/2026 (QĐ 2892/QĐ-BCT - Bình Dương / EVNSPC)
+        const DEFAULT_EVN_2026_TIERS = [
+            { tier: 1, label: "Bậc 1", rangeText: "0 - 50 kWh", limit: 50, price: 1984 },
+            { tier: 2, label: "Bậc 2", rangeText: "51 - 100 kWh", limit: 50, price: 2050 },
+            { tier: 3, label: "Bậc 3", rangeText: "101 - 200 kWh", limit: 100, price: 2380 },
+            { tier: 4, label: "Bậc 4", rangeText: "201 - 300 kWh", limit: 100, price: 2998 },
+            { tier: 5, label: "Bậc 5", rangeText: "Từ 301 kWh trở lên", limit: Infinity, price: 3350 }
+        ];
+
         // Default State
         let appData = {
             rooms: [
@@ -616,26 +990,75 @@
             ],
             tenants: [],
             bills: [],
-            settings: { elec: 3500, water: 12000, trash: 30000 }
+            settings: {
+                elecMode: 'tiered',
+                elecVat: true,
+                elecTiers: JSON.parse(JSON.stringify(DEFAULT_EVN_2026_TIERS)),
+                elec: 3500,
+                water: 12000,
+                trash: 30000
+            }
         };
 
         let currentSortColumn = 'month';
         let currentSortAsc = false;
+        let pendingConfirmCallback = null;
 
-        // Load saved data from localStorage
+        // Custom Confirm Dialog
+        function showConfirmDialog(title, message, onConfirm, isDanger = false) {
+            const modal = document.getElementById('confirmDialogModal');
+            const header = document.getElementById('confirmDialogHeader');
+            const icon = document.getElementById('confirmDialogIcon');
+            const titleEl = document.getElementById('confirmDialogTitle');
+            const msgEl = document.getElementById('confirmDialogMessage');
+            const okBtn = document.getElementById('confirmDialogOkBtn');
+
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+
+            if (isDanger) {
+                header.className = "bg-rose-600 text-white px-6 py-4 flex items-center space-x-2.5";
+                icon.className = "fa-solid fa-triangle-exclamation text-lg";
+                okBtn.className = "bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer";
+            } else {
+                header.className = "bg-indigo-700 text-white px-6 py-4 flex items-center space-x-2.5";
+                icon.className = "fa-solid fa-circle-question text-lg";
+                okBtn.className = "btn-primary text-sm";
+            }
+
+            pendingConfirmCallback = onConfirm;
+            okBtn.onclick = function() {
+                const cb = pendingConfirmCallback;
+                closeConfirmDialog();
+                if (typeof cb === 'function') cb();
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeConfirmDialog() {
+            document.getElementById('confirmDialogModal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        }
+
+        // Load & Save LocalStorage
         function loadData() {
-            const saved = localStorage.getItem('boarding_house_app_data_v4');
+            const saved = localStorage.getItem('boarding_house_app_data_v5') || localStorage.getItem('boarding_house_app_data_v4');
             if (saved) {
                 try {
-                    appData = JSON.parse(saved);
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === 'object') {
+                        appData = { ...appData, ...parsed };
+                    }
                 } catch (e) {
                     console.error("Lỗi đọc dữ liệu lưu trữ:", e);
                 }
             }
+            ensureSettingsSchema();
         }
 
         function saveData() {
-            localStorage.setItem('boarding_house_app_data_v4', JSON.stringify(appData));
+            localStorage.setItem('boarding_house_app_data_v5', JSON.stringify(appData));
         }
 
         // Notification Helper
@@ -652,10 +1075,10 @@
                 icon.className = "fa-solid fa-circle-exclamation text-rose-400 text-lg";
             }
 
-            toast.classList.remove('hidden', 'translate-y-2', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.classList.add('hidden'), 300);
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
             }, 3000);
         }
 
@@ -663,7 +1086,7 @@
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('border-indigo-600', 'text-indigo-600');
+                btn.classList.remove('border-indigo-700', 'text-indigo-700');
                 btn.classList.add('border-transparent', 'text-slate-500');
             });
 
@@ -673,24 +1096,144 @@
             const activeBtn = document.getElementById(`tabBtn-${tabId}`);
             if (activeBtn) {
                 activeBtn.classList.remove('border-transparent', 'text-slate-500');
-                activeBtn.classList.add('border-indigo-600', 'text-indigo-600');
+                activeBtn.classList.add('border-indigo-700', 'text-indigo-700');
             }
 
             renderAll();
         }
 
-        // Format currency with thousands separator
+        // Format currency & numbers
         function formatCurrency(amount) {
-            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount).replace('₫', 'đ');
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(amount) || 0).replace('₫', 'đ');
         }
 
-        // Format general numbers (like meters) with thousands separator
         function formatNumber(num) {
             if (num === null || num === undefined || isNaN(num)) return '0';
             return new Intl.NumberFormat('vi-VN').format(num);
         }
 
-        // Render All Views
+        // Đảm bảo cấu trúc bảng giá điện luôn hợp lệ
+        function ensureSettingsSchema() {
+            if (!appData.settings || typeof appData.settings !== 'object') {
+                appData.settings = {};
+            }
+            if (!appData.settings.elecMode) appData.settings.elecMode = 'tiered';
+            if (typeof appData.settings.elecVat !== 'boolean') appData.settings.elecVat = true;
+            if (!Array.isArray(appData.settings.elecTiers) || appData.settings.elecTiers.length !== 5) {
+                appData.settings.elecTiers = JSON.parse(JSON.stringify(DEFAULT_EVN_2026_TIERS));
+            } else {
+                appData.settings.elecTiers = appData.settings.elecTiers.map((t, idx) => ({
+                    ...DEFAULT_EVN_2026_TIERS[idx],
+                    ...t,
+                    limit: idx === 4 ? Infinity : (t.limit || DEFAULT_EVN_2026_TIERS[idx].limit)
+                }));
+            }
+            if (appData.settings.elec === undefined) appData.settings.elec = 3500;
+            if (appData.settings.water === undefined) appData.settings.water = 12000;
+            if (appData.settings.trash === undefined) appData.settings.trash = 30000;
+        }
+
+        // Tính chi tiết tiền điện (5 bậc EVN 12/2026 hoặc đơn giá cố định)
+        function calculateElectricityDetails(kwh) {
+            ensureSettingsSchema();
+            const usage = Math.max(0, Number(kwh) || 0);
+            const mode = appData.settings.elecMode;
+
+            if (mode === 'fixed') {
+                const unitPrice = Number(appData.settings.elec) || 0;
+                const subtotal = Math.round(usage * unitPrice);
+                return {
+                    mode: 'fixed',
+                    hasVat: false,
+                    usage: usage,
+                    tiers: [],
+                    subtotal: subtotal,
+                    vatAmount: 0,
+                    total: subtotal
+                };
+            }
+
+            let remaining = usage;
+            const breakdown = [];
+            let subtotal = 0;
+
+            appData.settings.elecTiers.forEach((tierObj, idx) => {
+                if (remaining <= 0) return;
+                const cap = idx === 4 ? remaining : Math.min(remaining, Number(tierObj.limit) || 50);
+                const kwhInTier = Number(cap.toFixed(2));
+                const price = Number(tierObj.price) || 0;
+                const amount = Math.round(kwhInTier * price);
+
+                breakdown.push({
+                    tier: tierObj.tier,
+                    label: tierObj.label,
+                    rangeText: tierObj.rangeText,
+                    kwh: kwhInTier,
+                    price: price,
+                    amount: amount
+                });
+
+                subtotal += amount;
+                remaining = Number((remaining - kwhInTier).toFixed(2));
+            });
+
+            const hasVat = Boolean(appData.settings.elecVat);
+            const vatAmount = hasVat ? Math.round(subtotal * 0.08) : 0;
+            const total = subtotal + vatAmount;
+
+            return {
+                mode: 'tiered',
+                hasVat: hasVat,
+                usage: usage,
+                tiers: breakdown,
+                subtotal: subtotal,
+                vatAmount: vatAmount,
+                total: total
+            };
+        }
+
+        // Tạo HTML diễn giải từng bậc điện: khung bao quanh nền hiệu ứng 3D nhẹ, chữ nhỏ nhạt, chỉ đậm chữ Bậc
+        function buildElectricityExplanationHtml(elecCalc, extraWrapperClass = '') {
+            if (!elecCalc) return '';
+            if (elecCalc.mode === 'fixed') {
+                return `<div class="explanation-3d-box text-[11px] text-slate-400 font-normal ${extraWrapperClass}">Đơn giá cố định: ${formatNumber(elecCalc.usage)} kWh × ${formatCurrency(appData.settings.elec)}</div>`;
+            }
+            if (!elecCalc.tiers || elecCalc.tiers.length === 0) {
+                return `<div class="explanation-3d-box text-[11px] text-slate-400 font-normal ${extraWrapperClass}">Chưa phát sinh điện năng tiêu thụ (0 kWh)</div>`;
+            }
+
+            const lines = elecCalc.tiers.map(t =>
+                `<div class="leading-relaxed"><strong class="font-bold text-slate-600">${t.label}:</strong> ${formatNumber(t.kwh)} kWh × ${formatCurrency(t.price)} = ${formatCurrency(t.amount)}</div>`
+            ).join('');
+
+            const vatLine = elecCalc.hasVat
+                ? `<div class="leading-relaxed">VAT 8%: + ${formatCurrency(elecCalc.vatAmount)}</div>`
+                : '';
+
+            return `
+                <div class="explanation-3d-box text-[11px] text-slate-400 font-normal space-y-0.5 ${extraWrapperClass}">
+                    ${lines}
+                    <div class="pt-1 mt-1 border-t border-slate-300/70 leading-relaxed">Tổng tiền chưa VAT: ${formatCurrency(elecCalc.subtotal)}</div>
+                    ${vatLine}
+                </div>
+            `;
+        }
+
+        // Tạo HTML diễn giải chi tiết tiền nước: khung bao quanh nền hiệu ứng 3D nhẹ, chữ nhỏ nhạt đồng bộ với tiền điện
+        function buildWaterExplanationHtml(waterUsage, unitPrice, waterCost, extraWrapperClass = '') {
+            const usage = Math.max(0, Number(waterUsage) || 0);
+            const price = Number(unitPrice) || 0;
+            const total = Number(waterCost) || 0;
+            if (usage <= 0) {
+                return `<div class="explanation-3d-box text-[11px] text-slate-400 font-normal ${extraWrapperClass}">Chưa phát sinh lượng nước tiêu thụ (0 m³)</div>`;
+            }
+            return `
+                <div class="explanation-3d-box text-[11px] text-slate-400 font-normal space-y-0.5 ${extraWrapperClass}">
+                    <div class="leading-relaxed"><strong class="font-bold text-slate-600">Định mức:</strong> ${formatNumber(usage)} m³ × ${formatCurrency(price)} = ${formatCurrency(total)}</div>
+                </div>
+            `;
+        }
+
         function renderAll() {
             renderRooms();
             renderTenants();
@@ -712,33 +1255,45 @@
                 if (room.status === 'Đang thuê') totalRented++;
                 totalDeposit += Number(room.deposit || 0);
 
-                const tenant = appData.tenants.find(t => Number(t.roomId) === Number(room.id));
+                const roomTenants = appData.tenants.filter(t => Number(t.roomId) === Number(room.id));
+                const tenantDisplay = roomTenants.length > 0
+                    ? roomTenants.map(t => t.name).join(', ')
+                    : '<span class="text-slate-400 italic">Chưa có khách</span>';
 
+                const isRented = room.status === 'Đang thuê';
                 const card = document.createElement('div');
-                card.className = `bg-white rounded-xl p-5 border shadow-xs transition hover:shadow-md ${room.status === 'Đang thuê' ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'}`;
+                card.className = `card-elevated p-5 border ${isRented ? 'border-emerald-200/90 bg-gradient-to-b from-white to-emerald-50/25' : 'border-slate-200/90'}`;
                 card.innerHTML = `
-                    <div class="flex justify-between items-start mb-3">
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${room.status === 'Đang thuê' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${room.status}</span>
-                            <h3 class="text-lg font-bold text-slate-800 mt-1">${room.name}</h3>
+                    <div class="flex justify-between items-start mb-3.5">
+                        <div class="flex items-start space-x-3">
+                            <div class="icon-badge w-10 h-10 mt-0.5 ${isRented ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
+                                <i class="fa-solid ${isRented ? 'fa-door-closed' : 'fa-door-open'} text-base"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5 ${isRented ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
+                                    <span class="w-1.5 h-1.5 rounded-full ${isRented ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                                    ${room.status}
+                                </span>
+                                <h3 class="text-lg font-bold text-slate-800 mt-1">${room.name}</h3>
+                            </div>
                         </div>
                         <div class="flex space-x-1">
-                            <button onclick="openRoomModal(${room.id})" class="text-slate-400 hover:text-indigo-600 p-1.5 cursor-pointer"><i class="fa-solid fa-pen text-xs"></i></button>
-                            <button onclick="deleteRoom(${room.id})" class="text-slate-400 hover:text-rose-600 p-1.5 cursor-pointer"><i class="fa-solid fa-trash text-xs"></i></button>
+                            <button onclick="openRoomModal(${room.id})" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-700 hover:bg-indigo-50 transition cursor-pointer" title="Sửa phòng"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                            <button onclick="deleteRoom(${room.id})" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Xóa phòng"><i class="fa-solid fa-trash-can text-xs"></i></button>
                         </div>
                     </div>
-                    <div class="space-y-2 text-sm text-slate-600 border-t border-slate-100 pt-3">
-                        <div class="flex justify-between">
-                            <span>Giá thuê:</span>
-                            <span class="font-semibold text-slate-800">${formatCurrency(room.price)}/tháng</span>
+                    <div class="space-y-2.5 text-sm text-slate-600 border-t border-slate-100 pt-3.5">
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-1.5 text-slate-500"><i class="fa-solid fa-tag text-xs text-indigo-500 w-4 text-center"></i>Giá thuê:</span>
+                            <span class="font-bold text-slate-800">${formatCurrency(room.price)}/tháng</span>
                         </div>
-                        <div class="flex justify-between">
-                            <span>Tiền cọc:</span>
-                            <span class="font-semibold text-amber-600">${formatCurrency(room.deposit)}</span>
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-1.5 text-slate-500"><i class="fa-solid fa-shield-halved text-xs text-amber-500 w-4 text-center"></i>Tiền cọc:</span>
+                            <span class="font-bold text-amber-600">${formatCurrency(room.deposit)}</span>
                         </div>
-                        <div class="flex justify-between items-center pt-2 border-t border-slate-100">
-                            <span class="text-xs text-slate-500">Khách thuê:</span>
-                            <span class="font-medium text-xs text-indigo-600">${tenant ? tenant.name : '<span class="text-slate-400 italic">Chưa có khách</span>'}</span>
+                        <div class="flex justify-between items-center pt-2.5 border-t border-slate-100 gap-2">
+                            <span class="text-xs text-slate-500 shrink-0 flex items-center gap-1.5"><i class="fa-solid fa-user text-xs text-slate-400 w-4 text-center"></i>Khách thuê:</span>
+                            <span class="font-bold text-xs text-indigo-700 text-right">${tenantDisplay}</span>
                         </div>
                     </div>
                 `;
@@ -760,7 +1315,7 @@
 
             if (roomId) {
                 title.innerText = 'Chỉnh sửa Phòng trọ';
-                const room = appData.rooms.find(r => r.id === roomId);
+                const room = appData.rooms.find(r => Number(r.id) === Number(roomId));
                 if (room) {
                     document.getElementById('roomId').value = room.id;
                     document.getElementById('roomName').value = room.name;
@@ -781,19 +1336,18 @@
         function saveRoom(event) {
             event.preventDefault();
             const id = document.getElementById('roomId').value;
-            const name = document.getElementById('roomName').value;
-            const price = Number(document.getElementById('roomPrice').value);
-            const deposit = Number(document.getElementById('roomDeposit').value);
+            const name = document.getElementById('roomName').value.trim();
+            const price = Number(document.getElementById('roomPrice').value) || 0;
+            const deposit = Number(document.getElementById('roomDeposit').value) || 0;
             const status = document.getElementById('roomStatus').value;
 
             if (id) {
-                const idx = appData.rooms.findIndex(r => r.id == id);
+                const idx = appData.rooms.findIndex(r => Number(r.id) === Number(id));
                 if (idx !== -1) {
                     appData.rooms[idx] = { ...appData.rooms[idx], name, price, deposit, status };
                 }
             } else {
-                const newRoom = { id: Date.now(), name, price, deposit, status };
-                appData.rooms.push(newRoom);
+                appData.rooms.push({ id: Date.now(), name, price, deposit, status });
             }
 
             saveData();
@@ -803,12 +1357,17 @@
         }
 
         function deleteRoom(id) {
-            if (confirm('Bạn có chắc chắn muốn xóa phòng này?')) {
-                appData.rooms = appData.rooms.filter(r => r.id !== id);
-                saveData();
-                renderAll();
-                showNotification('Đã xóa phòng trọ.', 'success');
-            }
+            showConfirmDialog(
+                'Xóa phòng trọ',
+                'Bạn có chắc chắn muốn xóa phòng trọ này? Dữ liệu phòng sẽ bị xóa khỏi danh sách.',
+                () => {
+                    appData.rooms = appData.rooms.filter(r => Number(r.id) !== Number(id));
+                    saveData();
+                    renderAll();
+                    showNotification('Đã xóa phòng trọ.', 'success');
+                },
+                true
+            );
         }
 
         // --- TENANTS & OCR CCCD ---
@@ -817,26 +1376,39 @@
             if (!container) return;
             container.innerHTML = '';
 
+            if (appData.tenants.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm space-y-2"><div class="icon-badge w-12 h-12 bg-slate-100 text-slate-400 mx-auto"><i class="fa-solid fa-users-slash text-xl"></i></div><p>Chưa có khách thuê nào. Nhấn <strong>"Thêm khách thuê mới"</strong> để bắt đầu.</p></div>`;
+                return;
+            }
+
             appData.tenants.forEach(tenant => {
                 const room = appData.rooms.find(r => Number(r.id) === Number(tenant.roomId));
                 const card = document.createElement('div');
-                card.className = "bg-white rounded-xl p-5 border border-slate-200 shadow-xs space-y-3";
+                card.className = "card-elevated p-5 border border-slate-200/90 space-y-3.5";
                 card.innerHTML = `
                     <div class="flex justify-between items-start">
-                        <div>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600">${room ? room.name : 'Chưa xếp phòng'}</span>
-                            <h3 class="text-base font-bold text-slate-800 mt-1">${tenant.name}</h3>
+                        <div class="flex items-start space-x-3">
+                            <div class="icon-badge w-10 h-10 mt-0.5 bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                <i class="fa-solid fa-user-tie text-base"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 inline-flex items-center gap-1">
+                                    <i class="fa-solid fa-door-open text-[10px]"></i>
+                                    ${room ? room.name : 'Chưa xếp phòng'}
+                                </span>
+                                <h3 class="text-base font-bold text-slate-800 mt-1">${tenant.name}</h3>
+                            </div>
                         </div>
                         <div class="flex space-x-1">
-                            <button onclick="openTenantModal(${tenant.id})" class="text-slate-400 hover:text-indigo-600 p-1.5 cursor-pointer"><i class="fa-solid fa-pen text-xs"></i></button>
-                            <button onclick="deleteTenant(${tenant.id})" class="text-slate-400 hover:text-rose-600 p-1.5 cursor-pointer"><i class="fa-solid fa-trash text-xs"></i></button>
+                            <button onclick="openTenantModal(${tenant.id})" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-700 hover:bg-indigo-50 transition cursor-pointer" title="Sửa"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                            <button onclick="deleteTenant(${tenant.id})" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Xóa"><i class="fa-solid fa-trash-can text-xs"></i></button>
                         </div>
                     </div>
-                    <div class="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
-                        <div class="flex justify-between"><span class="text-slate-400">Số CCCD:</span> <span class="font-medium text-slate-800">${tenant.cccdNo || 'N/A'}</span></div>
-                        <div class="flex justify-between"><span class="text-slate-400">Ngày sinh:</span> <span class="font-medium text-slate-800">${tenant.dob || 'N/A'}</span></div>
-                        <div class="flex justify-between"><span class="text-slate-400">Điện thoại:</span> <span class="font-medium text-slate-800">${tenant.phone || 'N/A'}</span></div>
-                        <div class="flex justify-between"><span class="text-slate-400">Quê quán:</span> <span class="font-medium text-slate-800 truncate max-w-[180px]">${tenant.address || 'N/A'}</span></div>
+                    <div class="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                        <div class="flex justify-between items-center"><span class="text-slate-500 flex items-center gap-1.5"><i class="fa-regular fa-id-card text-indigo-500 w-3.5 text-center"></i>Số CCCD:</span> <span class="font-bold text-slate-800">${tenant.cccdNo || 'N/A'}</span></div>
+                        <div class="flex justify-between items-center"><span class="text-slate-500 flex items-center gap-1.5"><i class="fa-solid fa-cake-candles text-amber-500 w-3.5 text-center"></i>Ngày sinh:</span> <span class="font-bold text-slate-800">${tenant.dob || 'N/A'}</span></div>
+                        <div class="flex justify-between items-center"><span class="text-slate-500 flex items-center gap-1.5"><i class="fa-solid fa-phone text-emerald-600 w-3.5 text-center"></i>Điện thoại:</span> <span class="font-bold text-slate-800">${tenant.phone || 'N/A'}</span></div>
+                        <div class="flex justify-between items-center gap-2"><span class="text-slate-500 shrink-0 flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-rose-500 w-3.5 text-center"></i>Quê quán:</span> <span class="font-bold text-slate-800 text-right truncate max-w-[200px]">${tenant.address || 'N/A'}</span></div>
                     </div>
                 `;
                 container.appendChild(card);
@@ -852,11 +1424,11 @@
             document.getElementById('tenantId').value = '';
 
             const roomSelect = document.getElementById('tenantRoomId');
-            roomSelect.innerHTML = appData.rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+            roomSelect.innerHTML = appData.rooms.map(r => `<option value="${r.id}">${r.name} (${r.status})</option>`).join('');
 
             if (tenantId) {
                 title.innerText = 'Chỉnh sửa Khách thuê';
-                const tenant = appData.tenants.find(t => t.id === tenantId);
+                const tenant = appData.tenants.find(t => Number(t.id) === Number(tenantId));
                 if (tenant) {
                     document.getElementById('tenantId').value = tenant.id;
                     document.getElementById('tenantRoomId').value = tenant.roomId;
@@ -887,56 +1459,191 @@
                 const sampleFirstNames = ["Nguyễn Văn", "Trần Thị", "Lê Văn", "Phạm Thị", "Hoàng Văn"];
                 const sampleLastNames = ["An", "Bình", "Cường", "Dung", "Hà", "Hùng", "Lan", "Nam", "Phúc", "Trang"];
                 const randomName = sampleFirstNames[Math.floor(Math.random() * sampleFirstNames.length)] + " " + sampleLastNames[Math.floor(Math.random() * sampleLastNames.length)];
-                const randomCccd = "0" + Math.floor(10000000000 + Math.random() * 90000000000);
-                const randomDob = `${String(Math.floor(1 + Math.random() * 28)).padStart(2, '0')}/${String(Math.floor(1 + Math.random() * 12)).padStart(2, '0')}/${Math.floor(1985 + Math.random() * 15)}`;
-                const randomProvince = ["Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Hải Phòng", "Cần Thơ", "Nghệ An", "Thanh Hóa", "Bình Dương"][Math.floor(Math.random() * 8)];
+                const randomCccd = "074" + Math.floor(100000000 + Math.random() * 900000000);
+                const randomDob = `${String(Math.floor(1 + Math.random() * 28)).padStart(2, '0')}/${String(Math.floor(1 + Math.random() * 12)).padStart(2, '0')}/${Math.floor(1988 + Math.random() * 15)}`;
+                const randomArea = ["Thuận An, Bình Dương", "Dĩ An, Bình Dương", "Thủ Dầu Một, Bình Dương", "Bến Cát, Bình Dương", "Tân Uyên, Bình Dương"][Math.floor(Math.random() * 5)];
 
                 document.getElementById('tenantName').value = randomName;
                 document.getElementById('tenantCccdNo').value = randomCccd;
                 document.getElementById('tenantDob').value = randomDob;
                 document.getElementById('tenantPhone').value = "09" + Math.floor(10000000 + Math.random() * 90000000);
-                document.getElementById('tenantAddress').value = `Thị trấn X, Huyện Y, Tỉnh ${randomProvince}`;
+                document.getElementById('tenantAddress').value = randomArea;
 
                 if (ocrStatus) ocrStatus.classList.add('hidden');
                 showNotification('Trích xuất thông tin CCCD thành công!', 'success');
-            }, 1000);
+            }, 900);
         }
 
         function saveTenant(event) {
             event.preventDefault();
             const id = document.getElementById('tenantId').value;
             const roomId = Number(document.getElementById('tenantRoomId').value);
-            const name = document.getElementById('tenantName').value;
-            const cccdNo = document.getElementById('tenantCccdNo').value;
-            const dob = document.getElementById('tenantDob').value;
-            const phone = document.getElementById('tenantPhone').value;
-            const address = document.getElementById('tenantAddress').value;
+            const name = document.getElementById('tenantName').value.trim();
+            const cccdNo = document.getElementById('tenantCccdNo').value.trim();
+            const dob = document.getElementById('tenantDob').value.trim();
+            const phone = document.getElementById('tenantPhone').value.trim();
+            const address = document.getElementById('tenantAddress').value.trim();
 
             if (id) {
-                const idx = appData.tenants.findIndex(t => t.id == id);
+                const idx = appData.tenants.findIndex(t => Number(t.id) === Number(id));
                 if (idx !== -1) {
+                    const oldRoomId = Number(appData.tenants[idx].roomId);
                     appData.tenants[idx] = { ...appData.tenants[idx], roomId, name, cccdNo, dob, phone, address };
+                    if (oldRoomId !== roomId) {
+                        const stillHasTenant = appData.tenants.some(t => Number(t.roomId) === oldRoomId);
+                        if (!stillHasTenant) {
+                            const oldRoom = appData.rooms.find(r => Number(r.id) === oldRoomId);
+                            if (oldRoom) oldRoom.status = "Trống";
+                        }
+                    }
                 }
             } else {
-                const newTenant = { id: Date.now(), roomId, name, cccdNo, dob, phone, address };
-                appData.tenants.push(newTenant);
-                const room = appData.rooms.find(r => Number(r.id) === roomId);
-                if (room) room.status = "Đang thuê";
+                appData.tenants.push({ id: Date.now(), roomId, name, cccdNo, dob, phone, address });
             }
+
+            const newRoom = appData.rooms.find(r => Number(r.id) === roomId);
+            if (newRoom) newRoom.status = "Đang thuê";
 
             saveData();
             closeTenantModal();
             renderAll();
-            showNotification('Lưu khách thuê thành công!', 'success');
+            showNotification('Lưu thông tin khách thuê thành công!', 'success');
         }
 
         function deleteTenant(id) {
-            if (confirm('Bạn có chắc chắn muốn xóa khách thuê này?')) {
-                appData.tenants = appData.tenants.filter(t => t.id !== id);
-                saveData();
-                renderAll();
-                showNotification('Đã xóa khách thuê.', 'success');
+            showConfirmDialog(
+                'Xóa khách thuê',
+                'Bạn có chắc chắn muốn xóa khách thuê này? Nếu phòng không còn khách nào khác, trạng thái phòng sẽ tự động chuyển về Trống.',
+                () => {
+                    const tenantToDelete = appData.tenants.find(t => Number(t.id) === Number(id));
+                    const targetRoomId = tenantToDelete ? Number(tenantToDelete.roomId) : null;
+
+                    appData.tenants = appData.tenants.filter(t => Number(t.id) !== Number(id));
+
+                    if (targetRoomId !== null) {
+                        const remainingInRoom = appData.tenants.filter(t => Number(t.roomId) === targetRoomId);
+                        if (remainingInRoom.length === 0) {
+                            const room = appData.rooms.find(r => Number(r.id) === targetRoomId);
+                            if (room) room.status = "Trống";
+                        }
+                    }
+
+                    saveData();
+                    renderAll();
+                    showNotification('Đã xóa khách thuê và cập nhật trạng thái phòng.', 'success');
+                },
+                true
+            );
+        }
+
+        // --- QUICK PAYMENT STATUS TOGGLE ---
+        function toggleBillStatus(billId) {
+            const idx = appData.bills.findIndex(b => Number(b.id) === Number(billId));
+            if (idx === -1) return;
+
+            const currentStatus = appData.bills[idx].status;
+            const nextStatus = currentStatus === 'Đã thu' ? 'Chưa thu' : 'Đã thu';
+            const now = new Date();
+            const nowStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            appData.bills[idx].status = nextStatus;
+            appData.bills[idx].paidAt = nextStatus === 'Đã thu' ? nowStr : undefined;
+
+            saveData();
+            renderAll();
+            showNotification(`Đã chuyển trạng thái hóa đơn sang "${nextStatus}".`, 'success');
+        }
+
+        function markAllFilteredBillsPaid(sourceTab) {
+            let selectedMonth = '';
+            let selectedStatus = '';
+            if (sourceTab === 'bills') {
+                selectedMonth = document.getElementById('filterBillMonth')?.value || '';
+                selectedStatus = document.getElementById('filterBillStatus')?.value || '';
+            } else {
+                selectedMonth = document.getElementById('reportMonthFilter')?.value || '';
+                selectedStatus = document.getElementById('reportStatusFilter')?.value || '';
             }
+
+            const targets = appData.bills.filter(b => {
+                const matchMonth = !selectedMonth || b.month === selectedMonth;
+                const matchStatus = !selectedStatus || b.status === selectedStatus;
+                return matchMonth && matchStatus && b.status !== 'Đã thu';
+            });
+
+            if (targets.length === 0) {
+                showNotification('Không có hóa đơn "Chưa thu" nào trong danh sách đang lọc.', 'error');
+                return;
+            }
+
+            showConfirmDialog(
+                'Xác nhận thu tiền hàng loạt',
+                `Bạn có chắc chắn muốn đánh dấu "Đã thu" cho toàn bộ ${targets.length} hóa đơn chưa thu đang hiển thị?`,
+                () => {
+                    const now = new Date();
+                    const nowStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                    targets.forEach(b => {
+                        b.status = 'Đã thu';
+                        b.paidAt = nowStr;
+                    });
+
+                    saveData();
+                    renderAll();
+                    showNotification(`Đã cập nhật "Đã thu" cho ${targets.length} hóa đơn!`, 'success');
+                },
+                false
+            );
+        }
+
+        function generateBulkBills() {
+            const now = new Date();
+            const targetMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const rentedRooms = appData.rooms.filter(r => r.status === 'Đang thuê');
+
+            if (rentedRooms.length === 0) {
+                showNotification('Hiện chưa có phòng nào ở trạng thái "Đang thuê" để tạo hàng loạt.', 'error');
+                return;
+            }
+
+            showConfirmDialog(
+                'Tạo hóa đơn hàng loạt',
+                `Hệ thống sẽ tự động lập hóa đơn tháng ${targetMonth} cho tất cả ${rentedRooms.length} phòng đang thuê (tự lấy chỉ số điện/nước mới của tháng gần nhất làm chỉ số cũ và bỏ qua phòng đã có hóa đơn). Tiếp tục?`,
+                () => {
+                    let createdCount = 0;
+                    rentedRooms.forEach((room, index) => {
+                        const alreadyExists = appData.bills.some(b => Number(b.roomId) === Number(room.id) && b.month === targetMonth);
+                        if (!alreadyExists) {
+                            const prevBills = appData.bills
+                                .filter(b => Number(b.roomId) === Number(room.id))
+                                .sort((a, b) => b.month.localeCompare(a.month));
+                            const latest = prevBills[0];
+
+                            appData.bills.push({
+                                id: Date.now() + index + 1,
+                                roomId: room.id,
+                                month: targetMonth,
+                                elecOld: latest ? latest.elecNew : 0,
+                                elecNew: latest ? latest.elecNew : 0,
+                                waterOld: latest ? latest.waterNew : 0,
+                                waterNew: latest ? latest.waterNew : 0,
+                                otherFee: 0,
+                                status: 'Chưa thu'
+                            });
+                            createdCount++;
+                        }
+                    });
+
+                    if (createdCount === 0) {
+                        showNotification(`Tất cả phòng đang thuê đều đã có hóa đơn tháng ${targetMonth}!`, 'error');
+                    } else {
+                        saveData();
+                        renderAll();
+                        showNotification(`Đã tạo thành công ${createdCount} hóa đơn mới cho tháng ${targetMonth}!`, 'success');
+                    }
+                },
+                false
+            );
         }
 
         // --- BILLS & UTILITIES MANAGEMENT ---
@@ -954,54 +1661,101 @@
             }
 
             const selectedMonth = filterSelect ? filterSelect.value : '';
-            const filteredBills = selectedMonth ? appData.bills.filter(b => b.month === selectedMonth) : appData.bills;
+            const selectedStatus = document.getElementById('filterBillStatus')?.value || '';
+
+            const filteredBills = appData.bills.filter(b => {
+                const matchMonth = !selectedMonth || b.month === selectedMonth;
+                const matchStatus = !selectedStatus || b.status === selectedStatus;
+                return matchMonth && matchStatus;
+            });
+
+            if (filteredBills.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm space-y-2"><div class="icon-badge w-12 h-12 bg-slate-100 text-slate-400 mx-auto"><i class="fa-solid fa-file-circle-xmark text-xl"></i></div><p>Chưa có hóa đơn nào phù hợp với bộ lọc.</p></div>`;
+                return;
+            }
 
             filteredBills.forEach(bill => {
                 const room = appData.rooms.find(r => Number(r.id) === Number(bill.roomId));
                 const roomPrice = room ? room.price : 1800000;
                 const elecUsage = Number((bill.elecNew - bill.elecOld).toFixed(2));
                 const waterUsage = Number((bill.waterNew - bill.waterOld).toFixed(2));
-                
-                const elecCost = elecUsage * appData.settings.elec;
+                const elecCalc = calculateElectricityDetails(elecUsage);
+                const elecCost = elecCalc.total;
                 const waterCost = waterUsage * appData.settings.water;
                 const trashCost = appData.settings.trash;
                 const otherFee = Number(bill.otherFee || 0);
                 const total = roomPrice + elecCost + waterCost + trashCost + otherFee;
 
+                const elecBreakdownHtml = buildElectricityExplanationHtml(elecCalc);
+                const isPaid = bill.status === 'Đã thu';
+
                 const card = document.createElement('div');
-                card.className = "bg-white rounded-xl p-5 border border-slate-200 shadow-xs space-y-4";
+                card.className = `card-elevated p-5 border space-y-4 ${isPaid ? 'border-emerald-200/90' : 'border-amber-200/90'}`;
                 card.innerHTML = `
-                    <div class="flex justify-between items-start">
+                    <div class="flex justify-between items-start gap-2">
                         <div>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md ${bill.status === 'Đã thu' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${bill.status}</span>
-                            <h3 class="text-lg font-bold text-slate-800 mt-1">${room ? room.name : 'Phòng không tồn tại'} - Tháng ${bill.month}</h3>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="toggleBillStatus(${bill.id})" title="Nhấn để chuyển đổi nhanh Đã thu / Chưa thu" class="text-xs font-bold px-3 py-1 rounded-full cursor-pointer transition-all duration-200 inline-flex items-center space-x-1.5 shadow-2xs ${isPaid ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300' : 'bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300'}">
+                                    <i class="fa-solid ${isPaid ? 'fa-circle-check text-emerald-600' : 'fa-hourglass-half text-amber-600'}"></i>
+                                    <span>${bill.status}</span>
+                                </button>
+                                ${isPaid && bill.paidAt ? `<span class="text-xs text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100"><i class="fa-solid fa-calendar-check mr-1"></i>${bill.paidAt}</span>` : ''}
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-800 mt-2 flex items-center gap-2">
+                                <span class="text-indigo-700">${room ? room.name : 'Phòng không tồn tại'}</span>
+                                <span class="text-slate-300">•</span>
+                                <span class="text-slate-700">Tháng ${bill.month}</span>
+                            </h3>
                         </div>
                         <div class="flex items-center space-x-1">
-                            <button onclick="copySingleBill(${bill.id})" title="Sao chép sang tháng tiếp theo" class="text-slate-400 hover:text-indigo-600 p-1.5 cursor-pointer"><i class="fa-solid fa-copy text-xs"></i></button>
-                            <button onclick="openBillModal(${bill.id})" title="Sửa hóa đơn" class="text-slate-400 hover:text-indigo-600 p-1.5 cursor-pointer"><i class="fa-solid fa-pen text-xs"></i></button>
-                            <button onclick="deleteBill(${bill.id})" title="Xóa hóa đơn" class="text-slate-400 hover:text-rose-600 p-1.5 cursor-pointer"><i class="fa-solid fa-trash text-xs"></i></button>
+                            <button onclick="copySingleBill(${bill.id})" title="Sao chép sang tháng tiếp theo" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-700 hover:bg-indigo-50 transition cursor-pointer"><i class="fa-regular fa-copy text-xs"></i></button>
+                            <button onclick="openBillModal(${bill.id})" title="Sửa hóa đơn" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-700 hover:bg-indigo-50 transition cursor-pointer"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                            <button onclick="deleteBill(${bill.id})" title="Xóa hóa đơn" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 text-xs text-slate-700">
-                        <div class="flex justify-between"><span>1. Tiền phòng:</span> <span class="font-semibold">${formatCurrency(roomPrice)}</span></div>
-                        <div class="flex justify-between"><span>2. Tiền điện:</span> <span class="font-semibold">${formatCurrency(elecCost)}</span></div>
-                        <div class="pl-2 text-slate-500 italic">⚡ Điện: ${formatNumber(bill.elecNew)} - ${formatNumber(bill.elecOld)} = ${formatNumber(elecUsage)} kWh * ${formatCurrency(appData.settings.elec)}</div>
+                    <div class="bg-slate-50/90 p-4 rounded-xl border border-slate-200/90 space-y-2.5 text-sm text-slate-700">
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-house text-xs text-indigo-500 w-4 text-center"></i>1. Tiền phòng:</span>
+                            <span class="font-bold">${formatCurrency(roomPrice)}</span>
+                        </div>
                         
-                        <div class="flex justify-between pt-1"><span>3. Tiền nước:</span> <span class="font-semibold">${formatCurrency(waterCost)}</span></div>
-                        <div class="pl-2 text-slate-500 italic">💧 Nước: ${formatNumber(bill.waterNew)} - ${formatNumber(bill.waterOld)} = ${formatNumber(waterUsage)} m³ * ${formatCurrency(appData.settings.water)}</div>
+                        <div class="pt-2 border-t border-slate-200/70">
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-bolt text-xs text-amber-500 w-4 text-center"></i>2. Tiền điện:</span>
+                                <span class="font-bold text-indigo-700">${formatCurrency(elecCost)}</span>
+                            </div>
+                            <div class="pl-6 text-[11px] text-slate-400 font-normal mt-0.5">Chỉ số: ${formatNumber(bill.elecNew)} - ${formatNumber(bill.elecOld)} = ${formatNumber(elecUsage)} kWh</div>
+                            ${buildElectricityExplanationHtml(elecCalc, 'mt-1.5 ml-6')}
+                        </div>
 
-                        <div class="flex justify-between pt-1"><span>4. Tiền rác:</span> <span class="font-semibold">${formatCurrency(trashCost)}</span></div>
-                        ${otherFee > 0 ? `<div class="flex justify-between pt-1"><span>5. Thu khác:</span> <span class="font-semibold text-rose-600">${formatCurrency(otherFee)}</span></div>` : ''}
+                        <div class="pt-2 border-t border-slate-200/70">
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-droplet text-xs text-sky-500 w-4 text-center"></i>3. Tiền nước:</span>
+                                <span class="font-bold text-sky-700">${formatCurrency(waterCost)}</span>
+                            </div>
+                            <div class="pl-6 text-[11px] text-slate-400 font-normal mt-0.5">Chỉ số: ${formatNumber(bill.waterNew)} - ${formatNumber(bill.waterOld)} = ${formatNumber(waterUsage)} m³</div>
+                            ${buildWaterExplanationHtml(waterUsage, appData.settings.water, waterCost, 'mt-1.5 ml-6')}
+                        </div>
+
+                        <div class="flex justify-between items-center pt-2 border-t border-slate-200/70">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-recycle text-xs text-emerald-600 w-4 text-center"></i>4. Tiền rác:</span>
+                            <span class="font-bold">${formatCurrency(trashCost)}</span>
+                        </div>
+                        ${otherFee > 0 ? `<div class="flex justify-between items-center pt-2 border-t border-slate-200/70"><span class="flex items-center gap-2"><i class="fa-solid fa-circle-exclamation text-xs text-rose-500 w-4 text-center"></i>5. Thu khác:</span> <span class="font-bold text-rose-600">${formatCurrency(otherFee)}</span></div>` : ''}
                     </div>
 
                     <div class="flex justify-between items-center pt-2 border-t border-slate-100">
-                        <span class="text-sm font-bold text-slate-700">Tổng cộng:</span>
-                        <span class="text-lg font-bold text-indigo-600">${formatCurrency(total)}</span>
+                        <span class="text-sm font-bold text-slate-700 uppercase tracking-wide">Tổng cộng:</span>
+                        <span class="text-xl font-bold text-indigo-700">${formatCurrency(total)}</span>
                     </div>
 
-                    <div class="flex justify-end pt-2">
-                        <button onclick="openPrintInvoiceModal(${bill.id})" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer">
+                    <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+                        <button onclick="toggleBillStatus(${bill.id})" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center space-x-1.5 cursor-pointer ${isPaid ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200' : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-xs'}">
+                            <i class="fa-solid ${isPaid ? 'fa-rotate-left' : 'fa-circle-check'}"></i>
+                            <span>${isPaid ? 'Đánh dấu Chưa thu' : 'Xác nhận Đã thu'}</span>
+                        </button>
+                        <button onclick="openPrintInvoiceModal(${bill.id})" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center space-x-1.5 cursor-pointer border border-indigo-200">
                             <i class="fa-solid fa-print"></i>
                             <span>In hóa đơn gửi khách</span>
                         </button>
@@ -1009,6 +1763,57 @@
                 `;
                 container.appendChild(card);
             });
+        }
+
+        function updateLiveElecPreview() {
+            const box = document.getElementById('liveElecBreakdownBox');
+            if (!box) return;
+
+            const oldVal = Number(document.getElementById('billElecOld').value) || 0;
+            const newVal = Number(document.getElementById('billElecNew').value) || 0;
+
+            if (newVal < oldVal) {
+                box.innerHTML = `<div class="text-rose-600 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Chỉ số mới (${formatNumber(newVal)}) đang nhỏ hơn chỉ số cũ (${formatNumber(oldVal)})!</div>`;
+                return;
+            }
+
+            const usage = Number((newVal - oldVal).toFixed(2));
+            const calc = calculateElectricityDetails(usage);
+            const explanationHtml = buildElectricityExplanationHtml(calc);
+
+            box.innerHTML = `
+                <div class="flex justify-between items-center font-bold text-indigo-900 border-b border-indigo-200 pb-1">
+                    <span>Dự tính tiêu thụ: ${formatNumber(usage)} kWh</span>
+                    <span class="text-sm text-indigo-700">Tiền điện: ${formatCurrency(calc.total)}</span>
+                </div>
+                <div class="pt-1">${explanationHtml}</div>
+            `;
+        }
+
+        function updateLiveWaterPreview() {
+            const box = document.getElementById('liveWaterBreakdownBox');
+            if (!box) return;
+
+            const oldVal = Number(document.getElementById('billWaterOld').value) || 0;
+            const newVal = Number(document.getElementById('billWaterNew').value) || 0;
+
+            if (newVal < oldVal) {
+                box.innerHTML = `<div class="text-rose-600 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Chỉ số nước mới (${formatNumber(newVal)}) đang nhỏ hơn chỉ số cũ (${formatNumber(oldVal)})!</div>`;
+                return;
+            }
+
+            const usage = Number((newVal - oldVal).toFixed(2));
+            const unitPrice = Number(appData.settings.water) || 0;
+            const total = Math.round(usage * unitPrice);
+            const explanationHtml = buildWaterExplanationHtml(usage, unitPrice, total);
+
+            box.innerHTML = `
+                <div class="flex justify-between items-center font-bold text-sky-900 border-b border-sky-200 pb-1">
+                    <span>Dự tính tiêu thụ: ${formatNumber(usage)} m³</span>
+                    <span class="text-sm text-sky-700">Tiền nước: ${formatCurrency(total)}</span>
+                </div>
+                <div class="pt-1">${explanationHtml}</div>
+            `;
         }
 
         function openBillModal(billId = null) {
@@ -1019,7 +1824,13 @@
             form.reset();
             document.getElementById('billId').value = '';
 
-            document.getElementById('labelPriceElec').innerText = formatNumber(appData.settings.elec);
+            ensureSettingsSchema();
+            const elecLabel = document.getElementById('labelPriceElec');
+            if (elecLabel) {
+                elecLabel.innerText = appData.settings.elecMode === 'tiered'
+                    ? `Lũy tiến 5 bậc EVN 12/2026${appData.settings.elecVat ? ' + VAT 8%' : ''}`
+                    : `Đơn giá cố định ${formatCurrency(appData.settings.elec)}/kWh`;
+            }
             document.getElementById('labelPriceWater').innerText = formatNumber(appData.settings.water);
 
             const roomSelect = document.getElementById('billRoomId');
@@ -1050,6 +1861,8 @@
                 document.getElementById('billOtherFee').value = 0;
             }
 
+            updateLiveElecPreview();
+            updateLiveWaterPreview();
             modal.classList.remove('hidden');
         }
 
@@ -1063,11 +1876,17 @@
                 roomBills.sort((a, b) => b.month.localeCompare(a.month));
                 const latest = roomBills[0];
                 document.getElementById('billElecOld').value = latest.elecNew;
+                document.getElementById('billElecNew').value = latest.elecNew;
                 document.getElementById('billWaterOld').value = latest.waterNew;
+                document.getElementById('billWaterNew').value = latest.waterNew;
             } else {
                 document.getElementById('billElecOld').value = 0;
+                document.getElementById('billElecNew').value = 0;
                 document.getElementById('billWaterOld').value = 0;
+                document.getElementById('billWaterNew').value = 0;
             }
+            updateLiveElecPreview();
+            updateLiveWaterPreview();
         }
 
         function handleRoomSelectionForBill() {
@@ -1095,13 +1914,20 @@
                 return;
             }
 
+            const now = new Date();
+            const nowStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
             if (id) {
                 const idx = appData.bills.findIndex(b => Number(b.id) === Number(id));
                 if (idx !== -1) {
-                    appData.bills[idx] = { ...appData.bills[idx], roomId, month, elecOld, elecNew, waterOld, waterNew, otherFee, status };
+                    const prevStatus = appData.bills[idx].status;
+                    const paidAt = status === 'Đã thu'
+                        ? (prevStatus === 'Đã thu' && appData.bills[idx].paidAt ? appData.bills[idx].paidAt : nowStr)
+                        : undefined;
+                    appData.bills[idx] = { ...appData.bills[idx], roomId, month, elecOld, elecNew, waterOld, waterNew, otherFee, status, paidAt };
                 }
             } else {
-                const newBill = {
+                appData.bills.push({
                     id: Date.now(),
                     roomId,
                     month,
@@ -1110,9 +1936,9 @@
                     waterOld,
                     waterNew,
                     otherFee,
-                    status
-                };
-                appData.bills.push(newBill);
+                    status,
+                    paidAt: status === 'Đã thu' ? nowStr : undefined
+                });
             }
 
             saveData();
@@ -1122,12 +1948,17 @@
         }
 
         function deleteBill(id) {
-            if (confirm('Bạn có chắc chắn muốn xóa hóa đơn này?')) {
-                appData.bills = appData.bills.filter(b => Number(b.id) !== Number(id));
-                saveData();
-                renderAll();
-                showNotification('Đã xóa hóa đơn.', 'success');
-            }
+            showConfirmDialog(
+                'Xóa hóa đơn',
+                'Bạn có chắc chắn muốn xóa hóa đơn này? Hành động này không thể hoàn tác.',
+                () => {
+                    appData.bills = appData.bills.filter(b => Number(b.id) !== Number(id));
+                    saveData();
+                    renderAll();
+                    showNotification('Đã xóa hóa đơn.', 'success');
+                },
+                true
+            );
         }
 
         function copySingleBill(billId) {
@@ -1149,7 +1980,7 @@
                 return;
             }
 
-            const newBill = {
+            appData.bills.push({
                 id: Date.now(),
                 roomId: bill.roomId,
                 month: nextMonthStr,
@@ -1159,9 +1990,8 @@
                 waterNew: bill.waterNew,
                 otherFee: 0,
                 status: 'Chưa thu'
-            };
+            });
 
-            appData.bills.push(newBill);
             saveData();
             renderAll();
             showNotification(`Đã sao chép hóa đơn sang tháng ${nextMonthStr} thành công!`, 'success');
@@ -1173,98 +2003,117 @@
             if (!bill) return;
 
             const room = appData.rooms.find(r => Number(r.id) === Number(bill.roomId));
-            const tenant = appData.tenants.find(t => Number(t.roomId) === Number(bill.roomId));
+            const roomTenants = appData.tenants.filter(t => Number(t.roomId) === Number(bill.roomId));
+            const tenantNames = roomTenants.map(t => t.name).join(', ');
             const roomPrice = room ? room.price : 1800000;
             const elecUsage = Number((bill.elecNew - bill.elecOld).toFixed(2));
             const waterUsage = Number((bill.waterNew - bill.waterOld).toFixed(2));
-            const elecCost = elecUsage * appData.settings.elec;
+            const elecCalc = calculateElectricityDetails(elecUsage);
+            const elecCost = elecCalc.total;
             const waterCost = waterUsage * appData.settings.water;
             const trashCost = appData.settings.trash;
             const otherFee = Number(bill.otherFee || 0);
             const total = roomPrice + elecCost + waterCost + trashCost + otherFee;
 
+            let printElecDetailsHtml = `<div class="text-[11px] font-normal text-slate-500">${formatNumber(bill.elecNew)} - ${formatNumber(bill.elecOld)} = ${formatNumber(elecUsage)} kWh</div>`;
+            let printElecUnitColHtml = '';
+
+            if (elecCalc.mode === 'tiered') {
+                printElecUnitColHtml = `<span class="text-[11px] text-slate-500 font-normal">Lũy tiến 5 bậc${elecCalc.hasVat ? ' + VAT 8%' : ''}</span>`;
+                if (elecCalc.tiers.length > 0) {
+                    printElecDetailsHtml += buildElectricityExplanationHtml(elecCalc, 'mt-1.5');
+                }
+            } else {
+                printElecUnitColHtml = `<span class="text-[11px] text-slate-500 font-normal">${formatCurrency(appData.settings.elec)}</span>`;
+            }
+
             const content = document.getElementById('printableInvoiceContent');
             if (!content) return;
             content.innerHTML = `
                 <div class="text-center border-b border-slate-200 pb-4">
-                    <h2 class="text-xl font-bold uppercase tracking-wider text-slate-900">HÓA ĐƠN THANH TOÁN TIỀN TRỌ</h2>
-                    <p class="text-sm font-semibold text-indigo-600 mt-1">Tháng: ${bill.month}</p>
+                    <h2 class="text-2xl font-bold uppercase tracking-wider text-slate-900">HÓA ĐƠN THANH TOÁN TIỀN TRỌ</h2>
+                    <p class="text-base font-bold text-indigo-700 mt-1">Tháng: ${bill.month}</p>
                 </div>
 
-                <!-- 3D Styled Highlight Block with Red Bold Room Name and Status -->
-                <div class="bg-gradient-to-r from-slate-100 to-indigo-50/50 p-4 rounded-xl border border-indigo-200 shadow-md flex flex-wrap justify-between items-center gap-4">
+                <!-- Khung nổi bật tên phòng in đậm màu đỏ & trạng thái -->
+                <div class="bg-gradient-to-r from-slate-100 to-indigo-50/50 p-4 rounded-xl border border-indigo-200 shadow-sm flex flex-wrap justify-between items-center gap-4">
                     <div class="flex items-center space-x-2">
-                        <span class="text-xs uppercase text-slate-500 font-bold">Phòng:</span>
-                        <div class="bg-white px-4 py-1.5 rounded-lg shadow-sm border border-slate-200">
-                            <span class="text-lg font-black text-rose-600 tracking-wide">${room ? room.name : 'N/A'}</span>
+                        <span class="text-xs uppercase text-slate-600 font-bold">Phòng:</span>
+                        <div class="bg-white px-4 py-1.5 rounded-lg shadow-xs border border-slate-200">
+                            <span class="text-xl font-bold text-rose-600 tracking-wide">${room ? room.name : 'N/A'}</span>
                         </div>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <span class="text-xs uppercase text-slate-500 font-bold">Trạng thái:</span>
+                        <span class="text-xs uppercase text-slate-600 font-bold">Trạng thái:</span>
                         <span class="px-3 py-1 rounded-lg text-xs font-bold shadow-xs ${bill.status === 'Đã thu' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">
                             ${bill.status}
                         </span>
                     </div>
-                    <div class="w-full text-xs text-slate-600">
-                        <strong>Khách thuê:</strong> ${tenant ? tenant.name : 'N/A'}
+                    <div class="w-full text-sm text-slate-700">
+                        <strong>Khách thuê:</strong> ${tenantNames || 'N/A'}
                     </div>
                 </div>
 
                 <table class="w-full text-left border-collapse text-sm mt-2">
                     <thead>
-                        <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
-                            <th class="p-2.5 border border-slate-200">Khoản mục</th>
-                            <th class="p-2.5 border border-slate-200">Chi tiết chỉ số</th>
-                            <th class="p-2.5 border border-slate-200">Đơn giá</th>
-                            <th class="p-2.5 border border-slate-200 text-right">Thành tiền</th>
+                        <tr class="bg-slate-100 text-slate-800 text-xs uppercase font-bold">
+                            <th class="p-2.5 border border-slate-300">Khoản mục</th>
+                            <th class="p-2.5 border border-slate-300">Chi tiết chỉ số & Cách tính</th>
+                            <th class="p-2.5 border border-slate-300">Đơn giá</th>
+                            <th class="p-2.5 border border-slate-300 text-right">Thành tiền</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         <tr>
-                            <td class="p-2.5 border border-slate-200 font-medium">Tiền phòng</td>
-                            <td class="p-2.5 border border-slate-200">-</td>
-                            <td class="p-2.5 border border-slate-200">-</td>
-                            <td class="p-2.5 border border-slate-200 text-right font-semibold">${formatCurrency(roomPrice)}</td>
+                            <td class="p-2.5 border border-slate-300 font-bold">Tiền phòng</td>
+                            <td class="p-2.5 border border-slate-300">-</td>
+                            <td class="p-2.5 border border-slate-300">-</td>
+                            <td class="p-2.5 border border-slate-300 text-right font-bold">${formatCurrency(roomPrice)}</td>
                         </tr>
                         <tr>
-                            <td class="p-2.5 border border-slate-200 font-medium">Tiền điện</td>
-                            <td class="p-2.5 border border-slate-200 text-xs">${formatNumber(bill.elecNew)} - ${formatNumber(bill.elecOld)} = ${formatNumber(elecUsage)} kWh</td>
-                            <td class="p-2.5 border border-slate-200 text-xs">${formatCurrency(appData.settings.elec)}</td>
-                            <td class="p-2.5 border border-slate-200 text-right font-semibold">${formatCurrency(elecCost)}</td>
+                            <td class="p-2.5 border border-slate-300 font-bold align-top">Tiền điện</td>
+                            <td class="p-2.5 border border-slate-300 text-xs">${printElecDetailsHtml}</td>
+                            <td class="p-2.5 border border-slate-300 align-top">${printElecUnitColHtml}</td>
+                            <td class="p-2.5 border border-slate-300 text-right font-bold align-top">${formatCurrency(elecCost)}</td>
                         </tr>
                         <tr>
-                            <td class="p-2.5 border border-slate-200 font-medium">Tiền nước</td>
-                            <td class="p-2.5 border border-slate-200 text-xs">${formatNumber(bill.waterNew)} - ${formatNumber(bill.waterOld)} = ${formatNumber(waterUsage)} m³</td>
-                            <td class="p-2.5 border border-slate-200 text-xs">${formatCurrency(appData.settings.water)}</td>
-                            <td class="p-2.5 border border-slate-200 text-right font-semibold">${formatCurrency(waterCost)}</td>
+                            <td class="p-2.5 border border-slate-300 font-bold align-top">Tiền nước</td>
+                            <td class="p-2.5 border border-slate-300 text-xs">
+                                <div class="text-[11px] font-normal text-slate-500">${formatNumber(bill.waterNew)} - ${formatNumber(bill.waterOld)} = ${formatNumber(waterUsage)} m³</div>
+                                ${buildWaterExplanationHtml(waterUsage, appData.settings.water, waterCost, 'mt-1.5')}
+                            </td>
+                            <td class="p-2.5 border border-slate-300 text-xs align-top"><span class="text-[11px] text-slate-500 font-normal">${formatCurrency(appData.settings.water)}</span></td>
+                            <td class="p-2.5 border border-slate-300 text-right font-bold align-top">${formatCurrency(waterCost)}</td>
                         </tr>
                         <tr>
-                            <td class="p-2.5 border border-slate-200 font-medium">Tiền rác</td>
-                            <td class="p-2.5 border border-slate-200 text-xs">Hàng tháng</td>
-                            <td class="p-2.5 border border-slate-200 text-xs">-</td>
-                            <td class="p-2.5 border border-slate-200 text-right font-semibold">${formatCurrency(trashCost)}</td>
+                            <td class="p-2.5 border border-slate-300 font-bold">Tiền rác</td>
+                            <td class="p-2.5 border border-slate-300 text-xs">Hàng tháng</td>
+                            <td class="p-2.5 border border-slate-300 text-xs">-</td>
+                            <td class="p-2.5 border border-slate-300 text-right font-bold">${formatCurrency(trashCost)}</td>
                         </tr>
                         ${otherFee > 0 ? `
                         <tr>
-                            <td class="p-2.5 border border-slate-200 font-medium text-rose-600">Thu khác</td>
-                            <td class="p-2.5 border border-slate-200 text-xs">Phí phát sinh</td>
-                            <td class="p-2.5 border border-slate-200 text-xs">-</td>
-                            <td class="p-2.5 border border-slate-200 text-right font-semibold text-rose-600">${formatCurrency(otherFee)}</td>
+                            <td class="p-2.5 border border-slate-300 font-bold text-rose-600">Thu khác</td>
+                            <td class="p-2.5 border border-slate-300 text-xs">Phí phát sinh</td>
+                            <td class="p-2.5 border border-slate-300 text-xs">-</td>
+                            <td class="p-2.5 border border-slate-300 text-right font-bold text-rose-600">${formatCurrency(otherFee)}</td>
                         </tr>` : ''}
                     </tbody>
                 </table>
-                <div class="flex justify-between items-center pt-4 border-t-2 border-slate-200 text-base font-bold">
+                <div class="flex justify-between items-center pt-4 border-t-2 border-slate-300 text-base font-bold">
                     <span>TỔNG CỘNG THANH TOÁN:</span>
-                    <span class="text-xl text-indigo-600">${formatCurrency(total)}</span>
+                    <span class="text-2xl text-indigo-700">${formatCurrency(total)}</span>
                 </div>
-                <div class="grid grid-cols-2 pt-8 text-center text-xs text-slate-500">
+                <div class="grid grid-cols-2 pt-8 text-center text-sm text-slate-600">
                     <div>
-                        <p class="font-bold text-slate-700">Người lập hóa đơn</p>
-                        <p class="mt-12">(Ký và ghi rõ họ tên)</p>
+                        <p class="font-bold text-slate-800">Người lập hóa đơn</p>
+                        <p class="text-xs mt-0.5">(Ký và ghi rõ họ tên)</p>
+                        <p class="mt-14">___________________________</p>
                     </div>
                     <div>
-                        <p class="font-bold text-slate-700">Người thanh toán</p>
-                        <p class="mt-12">(Ký và ghi rõ họ tên)</p>
+                        <p class="font-bold text-slate-800">Người thanh toán</p>
+                        <p class="text-xs mt-0.5">(Ký và ghi rõ họ tên)</p>
+                        <p class="mt-14">___________________________</p>
                     </div>
                 </div>
             `;
@@ -1272,7 +2121,16 @@
             document.getElementById('printInvoiceModal').classList.remove('hidden');
         }
 
+        function triggerPrintInvoice() {
+            document.body.classList.add('printing-invoice');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-invoice');
+            }, 400);
+        }
+
         function closePrintInvoiceModal() {
+            document.body.classList.remove('printing-invoice');
             document.getElementById('printInvoiceModal').classList.add('hidden');
         }
 
@@ -1282,13 +2140,17 @@
             if (!tbody) return;
             tbody.innerHTML = '';
 
-            let tableRows = appData.bills.map(bill => {
+            const statusFilter = document.getElementById('filterDbStatus')?.value || '';
+            const sourceBills = statusFilter ? appData.bills.filter(b => b.status === statusFilter) : appData.bills;
+
+            let tableRows = sourceBills.map(bill => {
                 const room = appData.rooms.find(r => Number(r.id) === Number(bill.roomId));
                 const roomName = room ? room.name : 'Phòng xóa';
                 const roomPrice = room ? room.price : 1800000;
                 const elecUsage = Number((bill.elecNew - bill.elecOld).toFixed(2));
                 const waterUsage = Number((bill.waterNew - bill.waterOld).toFixed(2));
-                const elecCost = elecUsage * appData.settings.elec;
+                const elecCalc = calculateElectricityDetails(elecUsage);
+                const elecCost = elecCalc.total;
                 const waterCost = waterUsage * appData.settings.water;
                 const trashCost = appData.settings.trash;
                 const otherFee = Number(bill.otherFee || 0);
@@ -1300,13 +2162,15 @@
                     roomName: roomName,
                     roomPrice: roomPrice,
                     elecStr: `${formatNumber(bill.elecNew)} - ${formatNumber(bill.elecOld)} = ${formatNumber(elecUsage)}`,
+                    elecCost: elecCost,
                     elecUsage: elecUsage,
                     waterStr: `${formatNumber(bill.waterNew)} - ${formatNumber(bill.waterOld)} = ${formatNumber(waterUsage)}`,
                     waterUsage: waterUsage,
                     trashCost: trashCost,
                     otherFee: otherFee,
                     total: total,
-                    status: bill.status
+                    status: bill.status,
+                    paidAt: bill.paidAt || ''
                 };
             });
 
@@ -1320,22 +2184,32 @@
             });
 
             tableRows.forEach(row => {
+                const isPaid = row.status === 'Đã thu';
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-50 transition border-b border-slate-200";
+                tr.className = "hover:bg-indigo-50/40 transition-colors duration-150 border-b border-slate-200";
                 tr.innerHTML = `
-                    <td class="p-3 font-semibold text-slate-800">${row.month}</td>
-                    <td class="p-3 font-medium text-indigo-600">${row.roomName}</td>
-                    <td class="p-3">${formatCurrency(row.roomPrice)}</td>
-                    <td class="p-3 text-xs">${row.elecStr} kWh</td>
-                    <td class="p-3 text-xs">${row.waterStr} m³</td>
-                    <td class="p-3">${formatCurrency(row.trashCost)}</td>
-                    <td class="p-3 font-bold text-slate-900">${formatCurrency(row.total)}</td>
-                    <td class="p-3">
-                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md ${row.status === 'Đã thu' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${row.status}</span>
+                    <td class="p-3.5 font-bold text-slate-800">${row.month}</td>
+                    <td class="p-3.5 font-bold text-indigo-700">${row.roomName}</td>
+                    <td class="p-3.5">${formatCurrency(row.roomPrice)}</td>
+                    <td class="p-3.5 text-xs">
+                        <div>${row.elecStr} kWh</div>
+                        <div class="text-indigo-700 font-bold">${formatCurrency(row.elecCost)}</div>
                     </td>
-                    <td class="p-3 text-center flex items-center justify-center space-x-2">
-                        <button onclick="openBillModal(${row.id})" title="Sửa" class="text-slate-400 hover:text-indigo-600 p-1 cursor-pointer"><i class="fa-solid fa-pen text-xs"></i></button>
-                        <button onclick="deleteBill(${row.id})" title="Xóa" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer"><i class="fa-solid fa-trash text-xs"></i></button>
+                    <td class="p-3.5 text-xs">${row.waterStr} m³</td>
+                    <td class="p-3.5">${formatCurrency(row.trashCost)}</td>
+                    <td class="p-3.5 font-bold text-slate-900">${formatCurrency(row.total)}</td>
+                    <td class="p-3.5">
+                        <button onclick="toggleBillStatus(${row.id})" title="Bấm để chuyển đổi nhanh Đã thu / Chưa thu" class="text-xs font-bold px-2.5 py-1 rounded-full cursor-pointer transition-all duration-200 inline-flex items-center space-x-1.5 ${isPaid ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300' : 'bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300'}">
+                            <i class="fa-solid ${isPaid ? 'fa-circle-check text-emerald-600' : 'fa-hourglass-half text-amber-600'}"></i>
+                            <span>${row.status}</span>
+                        </button>
+                        ${isPaid && row.paidAt ? `<div class="text-[11px] text-emerald-700 mt-0.5">${row.paidAt}</div>` : ''}
+                    </td>
+                    <td class="p-3.5 text-center">
+                        <div class="flex items-center justify-center space-x-1.5">
+                            <button onclick="openBillModal(${row.id})" title="Sửa" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-700 hover:bg-indigo-50 transition cursor-pointer"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                            <button onclick="deleteBill(${row.id})" title="Xóa" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1373,6 +2247,7 @@
                     const importedData = JSON.parse(e.target.result);
                     if (importedData && importedData.rooms && importedData.bills && importedData.settings) {
                         appData = importedData;
+                        ensureSettingsSchema();
                         saveData();
                         renderAll();
                         showNotification('Khôi phục dữ liệu từ file JSON thành công!', 'success');
@@ -1399,6 +2274,8 @@
             }
 
             const selectedMonth = filterSelect ? filterSelect.value : '';
+            const selectedStatus = document.getElementById('reportStatusFilter')?.value || '';
+
             const periodTitle = document.getElementById('reportPeriodTitle');
             if (periodTitle) {
                 periodTitle.innerText = selectedMonth ? `Kỳ báo cáo tháng: ${selectedMonth}` : 'Kỳ báo cáo: Toàn bộ thời gian';
@@ -1410,12 +2287,18 @@
                 printDateEl.innerText = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
             }
 
-            const filteredBills = selectedMonth ? appData.bills.filter(b => b.month === selectedMonth) : appData.bills;
+            const filteredBills = appData.bills.filter(b => {
+                const matchMonth = !selectedMonth || b.month === selectedMonth;
+                const matchStatus = !selectedStatus || b.status === selectedStatus;
+                return matchMonth && matchStatus;
+            });
 
             let totalRent = 0;
             let totalUtilities = 0;
             let totalOther = 0;
             let totalRevenue = 0;
+            let totalCollected = 0;
+            let totalUncollected = 0;
 
             const tbody = document.getElementById('reportTableBody');
             if (!tbody) return;
@@ -1426,7 +2309,8 @@
                 const roomPrice = room ? room.price : 1800000;
                 const elecUsage = Number((bill.elecNew - bill.elecOld).toFixed(2));
                 const waterUsage = Number((bill.waterNew - bill.waterOld).toFixed(2));
-                const elecCost = elecUsage * appData.settings.elec;
+                const elecCalc = calculateElectricityDetails(elecUsage);
+                const elecCost = elecCalc.total;
                 const waterCost = waterUsage * appData.settings.water;
                 const trashCost = appData.settings.trash;
                 const utilitiesCost = elecCost + waterCost + trashCost;
@@ -1437,26 +2321,35 @@
                 totalUtilities += utilitiesCost;
                 totalOther += otherFee;
                 totalRevenue += total;
+                if (bill.status === 'Đã thu') totalCollected += total;
+                else totalUncollected += total;
+
+                const tierDetailLine = buildElectricityExplanationHtml(elecCalc, 'mt-1.5');
+                const isPaid = bill.status === 'Đã thu';
 
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50/80 transition";
                 tr.innerHTML = `
-                    <td class="p-3 border-r border-b border-slate-200 font-bold text-slate-800">${bill.month}</td>
-                    <td class="p-3 border-r border-b border-slate-200 font-bold text-indigo-700">${room ? room.name : 'N/A'}</td>
-                    <td class="p-3 border-r border-b border-slate-200 text-slate-700 font-medium">${formatCurrency(roomPrice)}</td>
-                    <td class="p-3 border-r border-b border-slate-200 text-slate-700 font-medium">
-                        <div>${formatCurrency(elecCost)}</div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">${bill.elecNew} - ${bill.elecOld} = ${elecUsage} kWh</div>
+                    <td class="p-3 border-r border-b border-slate-200 font-bold text-slate-800 align-top">${bill.month}</td>
+                    <td class="p-3 border-r border-b border-slate-200 font-bold text-indigo-700 align-top">${room ? room.name : 'N/A'}</td>
+                    <td class="p-3 border-r border-b border-slate-200 text-slate-700 font-medium align-top">${formatCurrency(roomPrice)}</td>
+                    <td class="p-3 border-r border-b border-slate-200 text-slate-700 font-medium align-top">
+                        <div class="font-bold text-indigo-700 text-sm">${formatCurrency(elecCost)}</div>
+                        <div class="text-[11px] text-slate-400 font-normal mt-0.5">${formatNumber(bill.elecNew)} - ${formatNumber(bill.elecOld)} = ${formatNumber(elecUsage)} kWh</div>
+                        ${tierDetailLine}
                     </td>
-                    <td class="p-3 border-r border-b border-slate-200 text-slate-700 font-medium">
-                        <div>${formatCurrency(waterCost)}</div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">${bill.waterNew} - ${bill.waterOld} = ${waterUsage} m³</div>
+                    <td class="p-3 border-r border-b border-slate-200 text-slate-700 font-medium align-top">
+                        <div class="font-bold text-sky-700 text-sm">${formatCurrency(waterCost)}</div>
+                        <div class="text-[11px] text-slate-400 font-normal mt-0.5">${formatNumber(bill.waterNew)} - ${formatNumber(bill.waterOld)} = ${formatNumber(waterUsage)} m³</div>
+                        ${buildWaterExplanationHtml(waterUsage, appData.settings.water, waterCost, 'mt-1.5')}
                     </td>
-                    <td class="p-3 border-r border-b border-slate-200 text-slate-700 font-medium">${formatCurrency(trashCost)}</td>
-                    <td class="p-3 border-r border-b border-slate-200 text-rose-600 font-semibold">${otherFee > 0 ? formatCurrency(otherFee) : '-'}</td>
-                    <td class="p-3 border-r border-b border-slate-200 font-black text-slate-900 bg-slate-50/50">${formatCurrency(total)}</td>
-                    <td class="p-3 border-b border-slate-200 text-center">
-                        <span class="text-xs font-bold px-2 py-0.5 rounded-full ${bill.status === 'Đã thu' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">${bill.status}</span>
+                    <td class="p-3 border-r border-b border-slate-200 text-slate-700 font-medium align-top">${formatCurrency(trashCost)}</td>
+                    <td class="p-3 border-r border-b border-slate-200 text-rose-600 font-bold align-top">${otherFee > 0 ? formatCurrency(otherFee) : '-'}</td>
+                    <td class="p-3 border-r border-b border-slate-200 font-bold text-slate-900 bg-slate-50/50 align-top">${formatCurrency(total)}</td>
+                    <td class="p-3 border-b border-slate-200 text-center align-top">
+                        <button onclick="toggleBillStatus(${bill.id})" title="Nhấn để chuyển đổi nhanh Đã thu / Chưa thu" class="text-xs font-bold px-2.5 py-1 rounded-full cursor-pointer transition ${isPaid ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}">
+                            ${bill.status}
+                        </button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1466,6 +2359,10 @@
             document.getElementById('reportTotalUtilities').innerText = formatCurrency(totalUtilities);
             document.getElementById('reportTotalOther').innerText = formatCurrency(totalOther);
             document.getElementById('reportTotalRevenue').innerText = formatCurrency(totalRevenue);
+            const collectedNote = document.getElementById('reportCollectedNote');
+            if (collectedNote) {
+                collectedNote.innerText = `Đã thu: ${formatCurrency(totalCollected)} | Chưa thu: ${formatCurrency(totalUncollected)}`;
+            }
         }
 
         function printReportStatement() {
@@ -1473,11 +2370,60 @@
             window.print();
         }
 
-        // --- SETTINGS MODAL ---
+        // --- SETTINGS MODAL (BẢNG GIÁ 12/2026 BÌNH DƯƠNG) ---
+        function toggleElecModeUI() {
+            const selectedMode = document.querySelector('input[name="elecMode"]:checked')?.value || 'tiered';
+            const tieredBox = document.getElementById('tieredSettingsContainer');
+            const fixedBox = document.getElementById('fixedSettingsContainer');
+            if (selectedMode === 'tiered') {
+                tieredBox?.classList.remove('hidden');
+                fixedBox?.classList.add('hidden');
+            } else {
+                tieredBox?.classList.add('hidden');
+                fixedBox?.classList.remove('hidden');
+            }
+        }
+
+        function updateVatPreviewInSettings() {
+            const hasVat = document.getElementById('settingElecVat')?.checked;
+            for (let i = 1; i <= 5; i++) {
+                const rawPrice = Number(document.getElementById(`tierPrice${i}`)?.value) || 0;
+                const finalPrice = hasVat ? Math.round(rawPrice * 1.08) : rawPrice;
+                const previewEl = document.getElementById(`tierVatPreview${i}`);
+                if (previewEl) {
+                    previewEl.innerText = formatCurrency(finalPrice);
+                }
+            }
+        }
+
+        function resetDefaultEVN2026() {
+            const radios = document.querySelectorAll('input[name="elecMode"]');
+            radios.forEach(r => { r.checked = (r.value === 'tiered'); });
+            document.getElementById('settingElecVat').checked = true;
+            DEFAULT_EVN_2026_TIERS.forEach((t, idx) => {
+                document.getElementById(`tierPrice${idx + 1}`).value = t.price;
+            });
+            toggleElecModeUI();
+            updateVatPreviewInSettings();
+            showNotification('Đã khôi phục bảng giá chuẩn EVN 12/2026 (QĐ 2892/QĐ-BCT)!', 'success');
+        }
+
         function openSettingsModal() {
-            document.getElementById('settingElec').value = appData.settings.elec;
+            ensureSettingsSchema();
+            const radios = document.querySelectorAll('input[name="elecMode"]');
+            radios.forEach(r => { r.checked = (r.value === appData.settings.elecMode); });
+            document.getElementById('settingElecVat').checked = appData.settings.elecVat;
+
+            appData.settings.elecTiers.forEach((t, idx) => {
+                document.getElementById(`tierPrice${idx + 1}`).value = t.price;
+            });
+
+            document.getElementById('settingElecFixed').value = appData.settings.elec;
             document.getElementById('settingWater').value = appData.settings.water;
             document.getElementById('settingTrash').value = appData.settings.trash;
+
+            toggleElecModeUI();
+            updateVatPreviewInSettings();
             document.getElementById('settingsModal').classList.remove('hidden');
         }
 
@@ -1487,13 +2433,29 @@
 
         function saveSettings(event) {
             event.preventDefault();
-            appData.settings.elec = Number(document.getElementById('settingElec').value);
-            appData.settings.water = Number(document.getElementById('settingWater').value);
-            appData.settings.trash = Number(document.getElementById('settingTrash').value);
-            saveData();
-            closeSettingsModal();
-            renderAll();
-            showNotification('Cập nhật cài đặt giá thành công!', 'success');
+            showConfirmDialog(
+                'Xác nhận lưu đơn giá',
+                'Thay đổi bảng giá Điện, Nước, Rác sẽ áp dụng cho việc tính toán hóa đơn. Bạn có chắc chắn muốn lưu?',
+                () => {
+                    const selectedMode = document.querySelector('input[name="elecMode"]:checked')?.value || 'tiered';
+                    appData.settings.elecMode = selectedMode;
+                    appData.settings.elecVat = document.getElementById('settingElecVat').checked;
+
+                    for (let i = 0; i < 5; i++) {
+                        appData.settings.elecTiers[i].price = Number(document.getElementById(`tierPrice${i + 1}`).value) || 0;
+                    }
+
+                    appData.settings.elec = Number(document.getElementById('settingElecFixed').value) || 3500;
+                    appData.settings.water = Number(document.getElementById('settingWater').value) || 12000;
+                    appData.settings.trash = Number(document.getElementById('settingTrash').value) || 30000;
+
+                    saveData();
+                    closeSettingsModal();
+                    renderAll();
+                    showNotification('Cập nhật bảng giá 12/2026 thành công!', 'success');
+                },
+                false
+            );
         }
 
         // --- QUICK CODE UPDATE MODAL ---
@@ -1515,12 +2477,13 @@
             const rentedRooms = appData.rooms.filter(r => r.status === 'Đang thuê').length;
             const totalTenants = appData.tenants.length;
             const totalBills = appData.bills.length;
+            const paidBills = appData.bills.filter(b => b.status === 'Đã thu').length;
             const totalHtmlSize = document.documentElement.outerHTML.length;
 
             const fnStatus = {
                 renderAll: typeof renderAll === 'function',
-                saveData: typeof saveData === 'function',
-                renderDatabaseTable: typeof renderDatabaseTable === 'function',
+                calculateElectricityDetails: typeof calculateElectricityDetails === 'function',
+                toggleBillStatus: typeof toggleBillStatus === 'function',
                 openBillModal: typeof openBillModal === 'function'
             };
 
@@ -1533,10 +2496,10 @@
                 </div>
                 <div>- Tổng số phòng trọ: <strong>${totalRooms}</strong> (${rentedRooms} đang thuê)</div>
                 <div>- Số lượng khách thuê lưu trữ: <strong>${totalTenants}</strong></div>
-                <div>- Tổng số hóa đơn trong Database: <strong>${totalBills}</strong></div>
+                <div>- Tổng số hóa đơn: <strong>${totalBills}</strong> (Đã thu: ${paidBills} | Chưa thu: ${totalBills - paidBills})</div>
+                <div>- Cấu hình điện hiện tại: <strong>${appData.settings.elecMode === 'tiered' ? 'Lũy tiến 5 bậc EVN 12/2026' + (appData.settings.elecVat ? ' + VAT 8%' : '') : 'Đơn giá cố định ' + formatCurrency(appData.settings.elec)}</strong></div>
                 <div>- Kích thước DOM hiện tại: <strong>~${Math.round(totalHtmlSize / 1024)} KB</strong></div>
-                <div>- Kiểm tra các hàm cốt lõi: <span class="${allFunctionsOk ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold'}">${allFunctionsOk ? 'Tất cả hoạt động bình thường (OK)' : 'Phát hiện thiếu hàm'}</span></div>
-                <div class="text-[11px] text-emerald-700 mt-1 font-semibold">✓ Không phát hiện lỗi cú pháp nghiêm trọng trong bộ nhớ thực thi.</div>
+                <div>- Kiểm tra các hàm cốt lõi: <span class="${allFunctionsOk ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'}">${allFunctionsOk ? 'Tất cả hoạt động bình thường (OK)' : 'Phát hiện thiếu hàm'}</span></div>
             `;
             showNotification('Đã quét và kiểm tra mã nguồn thành công!', 'success');
         }
